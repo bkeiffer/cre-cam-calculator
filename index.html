@@ -297,6 +297,11 @@
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     footer.site-footer { margin-top: 40px; background: var(--navy); color: #C9D0DF; padding: 30px 0; font-size: 14px; border-top: 3px solid #C9A227; }
+    .footer-guides-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(245,242,236,.2); }
+    .footer-guides-nav .footer-guides-label { color: #F4EFE6; font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .footer-guides-nav a { color: #F1DC95; font-weight: 600; text-underline-offset: 3px; padding: 4px 0; }
+    .footer-guides-nav a:hover { color: #fff; }
+    .footer-guides-nav a:focus-visible { outline: 3px solid #F1DC95; outline-offset: 2px; border-radius: 3px; }
     footer.site-footer p { margin: 0 0 10px; max-width: 104ch; }
     footer.site-footer strong { color: #F4EFE6; }
     footer.site-footer a { color: #F1DC95; }
@@ -375,6 +380,7 @@
         <a href="#results">Reconciliation</a>
         <a href="#statement">Statements</a>
         <a href="#export">Export</a>
+        <a href="/guides/">Guides</a>
         <a href="#pro" class="nav-pro">Pro Pack</a>
       </nav>
     </div>
@@ -692,6 +698,12 @@
 
   <footer class="site-footer">
     <div class="wrap">
+      <nav class="footer-guides-nav" aria-label="CAM reconciliation guides">
+        <span class="footer-guides-label">Guides</span>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/cre-cam-reconciliation-gross-up-and-caps-guide/">CAM Gross-Up &amp; Caps Guide</a>
+        <a href="/guides/commercial-tenant-cam-statement-template/">Tenant CAM Statement Template</a>
+      </nav>
       <p><strong>Private by design:</strong> Your expense pools, rent rolls, and tenant statements stay 100% in your browser; page views use cookieless Cloudflare Web Analytics and Google Fonts.</p>
       <p><strong>Not legal or accounting advice:</strong> This is a calculation and statement-formatting utility. It does not provide legal, accounting, or tax advice, does not interpret leases, and does not replace review by a qualified property accountant, attorney, or lease auditor.</p>
       <p><strong>Independent:</strong> Mapline Ops is not affiliated with, endorsed by, or sponsored by Yardi Systems, MRI Software, STRATAFOLIO, BOMA International, or any landlord, tenant, or property-management software provider.</p>

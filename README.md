@@ -51,6 +51,7 @@ python3 -m http.server 8000
 .
 ├── index.html    # App markup, styles, and logic (single file, no build step)
 ├── robots.txt
+├── guides/      # Guides hub and 2 SEO guides
 ├── sitemap.xml
 ├── docs/         # Screenshots used in this README
 ├── LICENSE

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRE CAM Reconciliation: Gross-Up, Caps &amp; Base-Year Stops | Mapline Ops</title>
+  <meta name="description" content="How commercial CAM reconciliation works: grossing up variable expenses to a target occupancy, calculating each tenant&#x27;s pro-rata share, applying controllable expense caps and base-year stops, and computing the year-end true-up.">
+  <link rel="canonical" href="https://maplineops-cam-calc.pages.dev/guides/cre-cam-reconciliation-gross-up-and-caps-guide/">
+  <meta property="og:title" content="CRE CAM Reconciliation: Gross-Up, Caps &amp; Base-Year Stops | Mapline Ops">
+  <meta property="og:description" content="How commercial CAM reconciliation works: grossing up variable expenses to a target occupancy, calculating each tenant&#x27;s pro-rata share, applying controllable expense caps and base-year stops, and computing the year-end true-up.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-cam-calc.pages.dev/guides/cre-cam-reconciliation-gross-up-and-caps-guide/">
+  <meta property="og:site_name" content="Mapline Ops">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%2314213D'/%3E%3Cpath d='M4 18V9l5-4 5 4v9M14 18v-6h6v6' fill='none' stroke='%23F4EFE6' stroke-width='1.4'/%3E%3Cpath d='M4 18h16' stroke='%23C9A227' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"CRE CAM Reconciliation: How Gross-Up, Controllable Caps and Base-Year Stops Work","description":"How commercial CAM reconciliation works: grossing up variable expenses to a target occupancy, calculating each tenant's pro-rata share, applying controllable expense caps and base-year stops, and computing the year-end true-up.","url":"https://maplineops-cam-calc.pages.dev/guides/cre-cam-reconciliation-gross-up-and-caps-guide/","datePublished":"2026-12-24","dateModified":"2026-12-24","inLanguage":"en","author":{"@type":"Organization","name":"Mapline Ops"},"publisher":{"@type":"Organization","name":"Mapline Ops","url":"https://maplineops-cam-calc.pages.dev/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maplineops-cam-calc.pages.dev/guides/cre-cam-reconciliation-gross-up-and-caps-guide/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is gross-up in a CAM reconciliation?","acceptedAnswer":{"@type":"Answer","text":"Gross-up adjusts variable operating expenses, such as utilities or janitorial, to what they would have been at a target occupancy, commonly 95%, when actual occupancy is lower. Fixed expenses are not grossed up."}},{"@type":"Question","name":"What is the difference between controllable and non-controllable expenses?","acceptedAnswer":{"@type":"Answer","text":"Controllable expenses are those the landlord can influence, such as management or maintenance. Taxes and insurance are often treated as non-controllable. Caps usually apply only to controllable expenses, but the lease defines the categories."}},{"@type":"Question","name":"How does a base-year stop work?","acceptedAnswer":{"@type":"Answer","text":"The tenant pays its pro-rata share of recoverable expenses above a base amount, often the expenses of the year the lease began. If expenses are below the stop, the share over the stop is zero."}},{"@type":"Question","name":"How is the tenant's pro-rata share calculated?","acceptedAnswer":{"@type":"Answer","text":"Usually the tenant's leased square footage divided by the building's gross leasable area, unless the lease defines the share differently."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CRE CAM Reconciliation Calculator","item":"https://maplineops-cam-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://maplineops-cam-calc.pages.dev/guides/"},{"@type":"ListItem","position":3,"name":"Gross-Up &amp; Caps Guide","item":"https://maplineops-cam-calc.pages.dev/guides/cre-cam-reconciliation-gross-up-and-caps-guide/"}]}</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#14213D"/><path d="M4 18V9l5-4 5 4v9M14 18v-6h6v6" fill="none" stroke="#F4EFE6" stroke-width="1.4"/><path d="M4 18h16" stroke="#C9A227" stroke-width="1.6"/></svg></span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">CRE CAM Calculator</span>
+      </a>
+      <div class="topbar-right">
+        <div class="nav-links">
+          <a class="nav-link" href="/">CAM Calculator</a>
+          <a class="nav-link is-active" href="/guides/" aria-current="true">Guides</a>
+        </div>
+        <div class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>CAM data stays in your browser</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="guide-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">CRE CAM Reconciliation Calculator</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Gross-Up &amp; Caps Guide</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-card">
+        <header class="article-header">
+          <div class="eyebrow">Year-end CAM reconciliation</div>
+          <h1>CRE CAM Reconciliation: How Gross-Up, Controllable Caps and Base-Year Stops Work</h1>
+          <p class="article-lead">At year end, a commercial landlord compares the actual common area maintenance (CAM) costs of a building with the estimates tenants paid during the year. The math looks simple until the lease adds a gross-up clause, a cap on controllable expenses, or a base-year stop. This guide walks through each piece in the order it is usually applied, with an illustrative worked example.</p>
+          <div class="article-meta">
+            <span>Updated Dec 24, 2026</span>
+            <span>9 min read</span>
+            <span>Gross-up, caps &amp; stops</span>
+          </div>
+        </header>
+
+        <div class="article-body">
+          <h2 id="what">What CAM Reconciliation Is</h2>
+          <p>Under many commercial leases, tenants pay a share of the building's operating expenses, often called CAM, on top of base rent. During the year they usually pay monthly estimates. After the year closes, the landlord totals the actual recoverable expenses and reconciles them against those estimates. Depending on the result, the tenant owes a balance or receives a credit.</p>
+          <p>Every step below depends on the lease. Leases define which expenses are recoverable, which are excluded, how the share is measured, and whether gross-up, caps or base years apply. Use the lease's own definitions first.</p>
+
+          <h2 id="grossup">Step 1: Gross Up Variable Expenses</h2>
+          <p>Some expenses, such as utilities, janitorial or landscaping, rise and fall with occupancy. When a building is partly vacant, those variable costs are lower than they would be at normal occupancy. A gross-up clause adjusts variable expenses to what they would have been at a target occupancy, commonly 95%, so that occupied tenants are not charged less simply because the building is partly empty.</p>
+          <div class="formula-card" tabindex="0" role="region" aria-label="Gross-up formulas">Actual occupancy = occupied sq ft &divide; building GLA
+Gross-up factor = target occupancy &divide; actual occupancy (only when actual is below target)
+Grossed-up variable expense = actual variable expense &times; gross-up factor</div>
+          <p>Fixed expenses are not grossed up. If actual occupancy is at or above the target, the factor is 1.</p>
+
+          <h2 id="share">Step 2: Calculate Pro-Rata Share</h2>
+          <p>A tenant's pro-rata share is usually the tenant's leased square footage divided by the building's gross leasable area (GLA). Some leases define the denominator differently, for example as occupied area or a negotiated share, so check the lease and use an override share when it does.</p>
+          <div class="formula-card" tabindex="0" role="region" aria-label="Pro-rata share formula">Pro-rata share = leased sq ft &divide; building GLA</div>
+
+          <h2 id="caps">Step 3: Apply Controllable Caps</h2>
+          <p>Some leases cap how much controllable expenses can increase from year to year. Controllable expenses are those the landlord can influence, such as management or maintenance; taxes and insurance are often treated as non-controllable. A cap sets a ceiling based on the prior year's controllable expenses and the cap percentage.</p>
+          <div class="formula-card" tabindex="0" role="region" aria-label="Controllable cap formula">Cap ceiling = prior-year controllable &times; (1 + cap%) ^ years since the prior year
+Tenant's controllable amount = lower of adjusted controllable expenses and the ceiling</div>
+          <p>A cap never increases a tenant's charges. Leases also differ on whether caps are cumulative or compounded and on when the cap starts, so confirm the lease language. A cap may be skipped before its start year.</p>
+
+          <h2 id="stop">Step 4: Apply a Base-Year Stop</h2>
+          <p>With a base-year stop, the tenant pays its share only of recoverable expenses above a base amount, often the expenses of the year the lease began. In the calculator, the stop is a building-level annual dollar amount.</p>
+          <div class="formula-card" tabindex="0" role="region" aria-label="Base-year stop formula">Tenant share over stop = pro-rata share &times; max(0, recoverable pool &minus; stop)</div>
+          <p>If the lease has caps, they are applied to controllable expenses before the stop is subtracted.</p>
+
+          <h2 id="trueup">Step 5: Calculate the True-Up</h2>
+          <div class="formula-card" tabindex="0" role="region" aria-label="True-up formula">Estimates paid = monthly estimate &times; months (unless an override is entered)
+Balance = tenant share &minus; estimates paid</div>
+          <p>A positive balance is due from the tenant. A negative balance is a credit to the tenant.</p>
+
+          <h2 id="example">Worked Example</h2>
+          <p>The figures below are illustrative. Suppose a building has 42,000 sq ft of GLA and 34,000 sq ft occupied, so actual occupancy is 80.95%. With a 95% gross-up target, the gross-up factor is 95 &divide; 80.95 = 1.1735. A tenant leasing 7,500 sq ft has a pro-rata share of 7,500 &divide; 42,000 = 17.8571%. After gross-up, caps and any stop are applied, the tenant's CAM share is compared with the estimates it paid; for example, 12 monthly estimates of $2,850.00 equal $34,200.00 paid. If the tenant's share comes to $43,956.05, the balance due from the tenant is $9,756.05.</p>
+
+          <h2 id="review">Review Before Sending</h2>
+          <ul class="checklist">
+            <li>Confirm the recoverable expense pool and exclusions against each lease.</li>
+            <li>Check which expenses are variable and which are controllable.</li>
+            <li>Confirm the gross-up target, cap percentage, cap start year and base-year stop in each lease.</li>
+            <li>Check estimates paid, including partial-year tenants and mid-year changes.</li>
+            <li>Keep money in whole cents and round consistently so statements add up exactly.</li>
+          </ul>
+          <p>The free <a href="/">CRE CAM Reconciliation Calculator</a> runs these steps in your browser: enter the building, the expense pool and the rent roll, and it grosses up variable expenses, applies each lease's share, base-year stop and controllable cap, and shows every tenant's balance due or credit.</p>
+
+          <h2 id="faq">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>What is gross-up in a CAM reconciliation?</summary>
+              <div class="faq-answer"><p>Gross-up adjusts variable operating expenses, such as utilities or janitorial, to what they would have been at a target occupancy, commonly 95%, when actual occupancy is lower. Fixed expenses are not grossed up.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>What is the difference between controllable and non-controllable expenses?</summary>
+              <div class="faq-answer"><p>Controllable expenses are those the landlord can influence, such as management or maintenance. Taxes and insurance are often treated as non-controllable. Caps usually apply only to controllable expenses, but the lease defines the categories.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>How does a base-year stop work?</summary>
+              <div class="faq-answer"><p>The tenant pays its pro-rata share of recoverable expenses above a base amount, often the expenses of the year the lease began. If expenses are below the stop, the share over the stop is zero.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>How is the tenant's pro-rata share calculated?</summary>
+              <div class="faq-answer"><p>Usually the tenant's leased square footage divided by the building's gross leasable area, unless the lease defines the share differently.</p></div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <div class="toc-box">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#what">What CAM reconciliation is</a></li>
+            <li><a href="#grossup">Step 1: Gross up variable expenses</a></li>
+            <li><a href="#share">Step 2: Calculate pro-rata share</a></li>
+            <li><a href="#caps">Step 3: Apply controllable caps</a></li>
+            <li><a href="#stop">Step 4: Apply a base-year stop</a></li>
+            <li><a href="#trueup">Step 5: Calculate the true-up</a></li>
+            <li><a href="#example">Worked example</a></li>
+            <li><a href="#review">Review before sending</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Reconcile every lease in one place</h3>
+          <p>Enter the building, expense pool and rent roll, then see gross-up, caps, stops and each tenant's true-up.</p>
+          <a class="btn btn-primary" href="/">Open the free tool &rarr;</a>
+          <a class="btn btn-pro" href="https://whop.com/checkout/ch_iRiMPuDcQoWAj0S/" target="_blank" rel="noopener">Get the Pro Pack ($39)</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="cta-banner" aria-label="Open the CRE CAM Reconciliation Calculator">
+      <div>
+        <h2>Run your year-end CAM reconciliation</h2>
+        <p>Enter the building, operating expenses and rent roll, apply each lease's terms, and review every tenant's balance due or credit. Everything runs in your browser.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="/">Open the free CAM Calculator &rarr;</a>
+        <a class="btn btn-pro" href="https://whop.com/checkout/ch_iRiMPuDcQoWAj0S/" target="_blank" rel="noopener">Get the Pro Pack ($39)</a>
+      </div>
+    </section>
+
+    <section class="related-section" aria-label="Related guides">
+      <h2>Keep reading</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/guides/commercial-tenant-cam-statement-template/">
+          <strong>Commercial Tenant CAM Reconciliation Statement: What to Include and How to Lay It Out</strong>
+          <span>The sections a tenant CAM reconciliation statement usually includes, in an order tenants can follow and check.</span>
+        </a>
+        <a class="related-card" href="/">
+          <strong>Open the free CRE CAM Reconciliation Calculator</strong>
+          <span>Gross up variable expenses, apply each lease's share, caps and base-year stop, and see every tenant's balance due or credit.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/">CRE CAM Reconciliation Calculator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/cre-cam-reconciliation-gross-up-and-caps-guide/">Gross-Up &amp; Caps Guide</a>
+        <a href="/guides/commercial-tenant-cam-statement-template/">Tenant CAM Statement Template</a>
+        <a href="https://whop.com/checkout/ch_iRiMPuDcQoWAj0S/" target="_blank" rel="noopener">Pro Pack ($39) on Whop</a>
+      </div>
+      <p><strong>Privacy:</strong> Your expense pools, rent rolls, and tenant statements stay 100% in your browser; page views use cookieless Cloudflare Web Analytics and Google Fonts.</p>
+      <p><strong>Not legal or accounting advice:</strong> This guide is a general explanation of common CAM reconciliation calculations. It does not provide legal, accounting, or tax advice, does not interpret leases, and does not replace review by a qualified property accountant, attorney, or lease auditor. CAM charges follow each lease, so always reconcile against the lease's own definitions of operating expenses, exclusions, gross-up, caps, and base years before sending statements.</p>
+      <p><strong>Independent:</strong> Mapline Ops is not affiliated with, endorsed by, or sponsored by Yardi Systems, MRI Software, STRATAFOLIO, BOMA International, or any landlord, tenant, or property-management software provider. All trademarks belong to their owners.</p>
+      <p>&copy; 2026 Mapline Ops</p>
+    </footer>
+  </main>
+</body>
+</html>
