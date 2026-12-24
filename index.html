@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRE CAM Reconciliation &amp; Tenant Statement Calculator | Mapline Ops</title>
+  <meta name="description" content="Free in-browser commercial real estate CAM reconciliation calculator: gross-up variable expenses, pro-rata shares, base-year stops, controllable-expense caps, tenant true-up balances, and printable tenant CAM reconciliation statements. Your data never leaves your device.">
+  <link rel="canonical" href="https://maplineops-cam-calc.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://maplineops-cam-calc.pages.dev/">
+  <meta property="og:title" content="CRE CAM Reconciliation &amp; Tenant Statement Calculator — Mapline Ops">
+  <meta property="og:description" content="Reconcile annual CAM for a multi-tenant building: gross-up, pro-rata, base-year stops, caps, and printable tenant statements. 100% in your browser.">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%2314213D'/%3E%3Cpath d='M4 18V9l5-4 5 4v9M14 18v-6h6v6' fill='none' stroke='%23F4EFE6' stroke-width='1.4'/%3E%3Cpath d='M4 18h16' stroke='%23C9A227' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+
+    :root {
+      --paper: #F4EFE6; --paper-deep: #E9E1D2; --surface: #FFFDF8;
+      --ink: #14213D; --ink-2: #3B4660; --ink-3: #56607A;
+      --rule: #D9CFBE; --rule-strong: #BFB39E; --control-border: #7C7462;
+      --navy: #14213D; --navy-2: #1F3057; --brass: #8A6A12; --brass-deep: #6E5310; --brass-soft: #F3E7C1;
+      --due: #8E2F2A; --due-tint: #F8E5E1; --due-border: #E2ADA6;
+      --credit: #1F5E45; --credit-tint: #E1EFE8; --credit-border: #A6CDBB;
+      --amber: #7A4E00; --amber-tint: #FBF1DC; --amber-border: #E5C88A;
+      --focus: #8A6A12;
+      --shadow: 0 1px 0 rgba(20,33,61,.05), 0 14px 30px -20px rgba(20,33,61,.45);
+      --font-ui: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: var(--brass-deep); text-underline-offset: 2px; }
+    a:hover { color: var(--brass); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 100; }
+    .skip-link:focus { left: 12px; }
+    .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .wrap { width: min(1440px, 100% - 32px); margin-inline: auto; }
+    h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.005em; }
+    .num, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .site-header { background: var(--navy); color: #F4EFE6; border-bottom: 3px solid #C9A227; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+    .brand-mark { width: 36px; height: 36px; flex: none; }
+    .brand-name { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #C5CCDC; display: block; }
+    .brand-tool { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.15; display: block; }
+    .header-nav { display: flex; gap: 2px; flex-wrap: wrap; }
+    .header-nav a { color: #F4EFE6; text-decoration: none; font-size: 14.5px; font-weight: 600; padding: 8px 10px; border-radius: 6px; }
+    .header-nav a:hover { background: rgba(244,239,230,.12); color: #fff; }
+    .header-nav a.nav-pro { background: #C9A227; color: #14213D; }
+
+    /* Hero with blueprint grid */
+    .hero { position: relative; padding: 48px 0 30px; border-bottom: 1px solid var(--rule); background:
+      linear-gradient(rgba(20,33,61,.045) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, rgba(20,33,61,.045) 1px, transparent 1px) 0 0 / 28px 28px, var(--paper); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep); font-weight: 600; margin: 0 0 12px; }
+    .eyebrow::before { content: ""; width: 30px; height: 1px; background: var(--brass); }
+    h1 { font-size: clamp(34px, 4.8vw, 58px); line-height: 1.03; margin: 0 0 18px; font-weight: 500; }
+    h1 em { font-style: italic; color: var(--brass-deep); }
+    .lede { font-size: 18.5px; color: var(--ink-2); margin: 0 0 22px; max-width: 60ch; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hero-points { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14.5px; color: var(--ink-2); font-weight: 600; }
+    .hero-points li { display: flex; align-items: center; gap: 8px; }
+    .hero-points li::before { content: ""; width: 14px; height: 1px; background: var(--brass); flex: none; }
+
+    /* Hero statement card styled as a storefront elevation */
+    .elev { background: var(--surface); border: 1px solid var(--rule-strong); box-shadow: var(--shadow); position: relative; }
+    .elev-roof { background: var(--navy); color: #F4EFE6; padding: 10px 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; }
+    .elev-roof b { font-family: var(--font-display); font-size: 16px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+    .bays { display: grid; grid-template-columns: 1fr 1.4fr 1.1fr .9fr 2fr; border-bottom: 4px solid var(--navy); }
+    .bay { border-right: 1px solid var(--rule-strong); padding: 10px 6px 8px; text-align: center; background: linear-gradient(#FBF7EE, #F1EADA); min-width: 0; }
+    .bay:last-child { border-right: 0; }
+    .bay .win { height: 34px; margin: 0 4px 6px; border: 1.5px solid var(--navy-2); background: repeating-linear-gradient(90deg, rgba(20,33,61,.08) 0 6px, transparent 6px 12px), #E4ECF3; }
+    .bay .lbl { display: block; font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bay .sf { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+    .bay.vacant { background: repeating-linear-gradient(45deg, #EFE8DA 0 6px, #E6DECD 6px 12px); }
+    .elev-body { padding: 14px 18px 16px; }
+    .elev-body .st-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+    .st-row { display: flex; align-items: baseline; gap: 6px; font-size: 14.5px; padding: 2px 0; }
+    .st-row .dots { flex: 1; border-bottom: 1px dotted var(--control-border); transform: translateY(-4px); }
+    .st-row .amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .st-row.total { border-top: 1.5px solid var(--navy); margin-top: 4px; padding-top: 6px; font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid; white-space: nowrap; }
+    .pill.due { color: var(--due); background: var(--due-tint); border-color: var(--due-border); }
+    .pill.credit { color: var(--credit); background: var(--credit-tint); border-color: var(--credit-border); }
+    .pill.even { color: var(--ink-2); background: var(--paper-deep); border-color: var(--rule-strong); }
+
+    .notice { margin: 26px 0 0; border: 1px solid var(--amber-border); border-left: 4px solid var(--amber); background: var(--amber-tint); padding: 12px 18px; border-radius: 4px; font-size: 15px; }
+    .notice p { margin: 0; }
+
+    /* Buttons & inputs */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700; font-size: 15px; padding: 10px 16px; border-radius: 6px; border: 1.5px solid var(--navy); background: var(--surface); color: var(--navy); cursor: pointer; text-decoration: none; min-height: 44px; }
+    .btn:hover { background: var(--paper-deep); color: var(--navy); }
+    .btn-primary { background: var(--navy); color: #F4EFE6; }
+    .btn-primary:hover { background: var(--navy-2); color: #fff; }
+    .btn-brass { background: #C9A227; border-color: #8A6A12; color: #14213D; }
+    .btn-brass:hover { background: #D9B33A; color: #14213D; }
+    .btn-sm { padding: 6px 11px; font-size: 13.5px; min-height: 36px; }
+    .btn-danger { border-color: var(--due); color: var(--due); }
+    .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+    .btn-icon { min-width: 36px; padding: 6px 8px; }
+    label { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: #fff; border: 1.5px solid var(--control-border); border-radius: 5px; padding: 8px 10px; min-height: 40px; width: 100%; }
+    input.money, input.pct, input.sf { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+    input[aria-invalid="true"] { border-color: var(--due); background: var(--due-tint); }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--navy); flex: none; }
+    input[type="file"] { font: inherit; font-size: 14.5px; max-width: 100%; }
+    .hint { font-size: 13.5px; color: var(--ink-3); margin: 4px 0 0; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+    .check input { margin-top: 3px; }
+
+    /* Sections & cards */
+    .block { padding: 36px 0 4px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .sec-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep); font-weight: 600; display: block; margin-bottom: 4px; }
+    .sec-head h2 { font-size: clamp(26px, 3vw, 34px); margin: 0; line-height: 1.1; }
+    .sec-head p { margin: 6px 0 0; color: var(--ink-2); max-width: 78ch; }
+    .card { background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+    .card-head h3 { margin: 0; font-size: 20px; }
+    .card-body { padding: 16px 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; }
+    .form-grid .span2 { grid-column: span 2; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+    table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+    thead th { background: var(--navy); color: #F4EFE6; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; vertical-align: bottom; line-height: 1.3; }
+    thead th.n { text-align: right; }
+    tbody tr:nth-child(even) { background: #FBF8F1; }
+    td.n, th.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    tfoot td { font-weight: 700; border-top: 2px solid var(--navy); background: var(--paper-deep); }
+    td input, td select { min-height: 38px; padding: 6px 8px; font-size: 14px; }
+    td .cell-sub { display: block; font-size: 12px; color: var(--ink-3); font-family: var(--font-ui); }
+    .t-due { color: var(--due); font-weight: 700; }
+    .t-credit { color: var(--credit); font-weight: 700; }
+    .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--rule-strong); background: var(--paper); white-space: nowrap; }
+    .tag.ctrl { background: var(--brass-soft); border-color: #D9C27A; color: #5A4409; }
+    .tag.nonctrl { background: #E4E9F3; border-color: #B7C2D9; color: var(--navy-2); }
+
+    /* Occupancy strip */
+    .occ-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .kpi { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; }
+    .kpi .k { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); display: block; }
+    .kpi .v { font-family: var(--font-mono); font-size: 21px; font-weight: 600; display: block; margin-top: 2px; }
+    .occ-bar { position: relative; height: 18px; border-radius: 4px; background: repeating-linear-gradient(45deg, #E6DECD 0 6px, #DDD3C0 6px 12px); border: 1px solid var(--rule-strong); margin-top: 14px; overflow: hidden; }
+    .occ-bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--navy-2); }
+    .occ-bar .target { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--brass-deep); }
+    .occ-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+    .occ-legend span::before { content: ""; display: inline-block; width: 12px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+    .occ-legend .l-occ::before { background: var(--navy-2); }
+    .occ-legend .l-vac::before { background: #DDD3C0; }
+    .occ-legend .l-tgt::before { border-left: 2px dashed var(--brass-deep); width: 2px; }
+
+    /* Import panel */
+    .import-panel { border: 1.5px dashed var(--control-border); border-radius: 6px; padding: 14px 16px; margin-top: 14px; background: #FBF8F1; }
+    .import-panel h4 { margin: 0 0 6px; font-size: 17px; }
+    .map-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+    .preview-mini { font-size: 13px; margin-top: 8px; }
+
+    /* Results layout */
+    .results-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+    .summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; align-items: start; }
+    
+    .sum-list { margin: 0; padding: 0; list-style: none; }
+    .sum-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--rule); font-size: 14.5px; }
+    .sum-list li b { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
+    .sum-list li.big { font-weight: 700; border-bottom: 2px solid var(--navy); }
+    .flags { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .flags li { border-left: 4px solid var(--amber); background: var(--amber-tint); border-radius: 4px; padding: 8px 12px; font-size: 14px; }
+    .flags li.ok { border-left-color: var(--credit); background: var(--credit-tint); }
+    .flags li strong { display: block; }
+
+    /* Statement preview */
+    .stmt-toolbar { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+    .stmt-toolbar .field { min-width: 260px; }
+    .statement-paper { background: #fff; border: 1px solid var(--rule-strong); box-shadow: var(--shadow); padding: 34px 38px; max-width: 880px; margin: 0 auto; }
+
+    /* Statement document styles (shared by preview and print) */
+    .stmt { color: #111; font-family: var(--font-ui); font-size: 13.5px; line-height: 1.45; }
+    .stmt .s-top { display: flex; justify-content: space-between; gap: 20px; border-bottom: 3px solid #14213D; padding-bottom: 10px; }
+    .stmt .s-ll { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin: 0; color: #14213D; }
+    .stmt .s-sub { margin: 2px 0 0; color: #333; }
+    .stmt .s-doc { text-align: right; }
+    .stmt .s-doc .t { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #333; margin: 0; }
+    .stmt .s-doc .y { font-family: var(--font-display); font-size: 24px; margin: 0; color: #14213D; }
+    .stmt .s-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+    .stmt .s-parties h3 { font-family: var(--font-ui); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 3px; color: #444; }
+    .stmt .s-parties p { margin: 0; }
+    .stmt h4 { font-family: var(--font-ui); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin: 16px 0 6px; color: #14213D; border-bottom: 1px solid #999; padding-bottom: 3px; }
+    .stmt table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .stmt th, .stmt td { border-bottom: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .stmt thead th { background: #14213D; color: #fff; font-size: 11.5px; }
+    .stmt td.n, .stmt th.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stmt tr.sub td { font-weight: 700; background: #F1ECE1; }
+    .stmt .s-calc { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 0; border: 1px solid #bbb; }
+    .stmt .s-calc > div { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+    .stmt .s-calc > div.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .stmt .s-calc .lbl small { display: block; color: #444; font-size: 11.5px; }
+    .stmt .s-calc .tot { font-weight: 700; background: #F1ECE1; border-bottom: 0; }
+    .stmt .s-balance { margin-top: 14px; border: 2px solid #14213D; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .stmt .s-balance .bl { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+    .stmt .s-balance .bv { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+    .stmt .s-notes { margin-top: 12px; font-size: 12px; color: #333; }
+    .stmt .s-notes p { margin: 3px 0; }
+    .stmt .s-foot { margin-top: 14px; border-top: 1px solid #999; padding-top: 5px; font-size: 10.5px; color: #333; }
+
+    /* Export */
+    .export-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .ack { border: 1.5px solid var(--navy); background: #FBF8F1; border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; }
+    .io-msg { min-height: 22px; font-weight: 600; margin: 10px 0 0; }
+    .io-msg.err { color: var(--due); }
+
+    /* Method */
+    .method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .method .m { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--brass); border-radius: 6px; padding: 12px 16px; }
+    .method .m h3 { margin: 0 0 4px; font-size: 18px; }
+    .method .m p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+    .method code { font-family: var(--font-mono); font-size: 13px; background: var(--paper-deep); padding: 1px 5px; border-radius: 3px; }
+
+    /* Pro */
+    .pro { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; background: var(--navy); color: #F4EFE6; border-radius: 10px; padding: 32px 34px; border-top: 4px solid #C9A227; }
+    .pro h2 { margin: 0 0 8px; font-size: clamp(26px, 3vw, 34px); }
+    .pro .eyebrow { color: #E3C86A; }
+    .pro .eyebrow::before { background: #E3C86A; }
+    .pro a { color: #F1DC95; }
+    .pro ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+    .pro li { display: flex; gap: 10px; }
+    .pro li::before { content: "▸"; color: #E3C86A; flex: none; }
+    .pro-buy { background: rgba(244,239,230,.06); border: 1px solid rgba(244,239,230,.22); border-radius: 8px; padding: 20px; align-self: start; }
+    .pro .price { font-family: var(--font-display); font-size: 46px; margin: 0 0 6px; line-height: 1; }
+    .pro .price small { font-family: var(--font-ui); font-size: 15px; margin-left: 8px; color: #C5CCDC; }
+    .pro-fine { font-size: 13px; color: #C5CCDC; margin: 10px 0 0; }
+    details.faq { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+    details.faq summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+    details.faq p { margin: 8px 0 4px; color: var(--ink-2); }
+
+    /* Toast */
+    .toast { position: fixed; right: 22px; bottom: 22px; background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 4px; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: min(420px, calc(100% - 32px)); }
+    .toast.show { opacity: 1; }
+
+    #print-stmt, #print-all { display: none; }
+    .print-page + .print-page { break-before: page; }
+
+    @media (max-width: 1040px) {
+      .hero-grid, .results-grid, .pro { grid-template-columns: 1fr; }
+      .summary { position: static; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(1260px, 100% - 24px); }
+      .hero { padding-top: 28px; }
+      .form-grid, .export-cols, .method, .occ-strip { grid-template-columns: 1fr; }
+      .occ-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid .span2 { grid-column: auto; }
+      .map-grid { grid-template-columns: 1fr 1fr; }
+      .card-head, .card-body { padding-left: 14px; padding-right: 14px; }
+      .pro { padding: 22px 18px; }
+      .statement-paper { padding: 18px 14px; }
+      .stmt .s-top, .stmt .s-parties { display: block; }
+      .stmt .s-doc { text-align: left; margin-top: 8px; }
+      .stmt .s-parties > div + div { margin-top: 8px; }
+      .bays { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .bay .lbl { font-size: 9.5px; }
+      .table-scroll.responsive { overflow: visible; border: none; background: transparent; }
+      table.responsive, table.responsive tbody, table.responsive tfoot, table.responsive tr, table.responsive td { display: block; width: 100%; }
+      table.responsive thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+      table.responsive tr { background: #fff; border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 10px; padding: 6px 4px; }
+      table.responsive td { border-bottom: none; padding: 5px 10px; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; align-items: center; }
+      table.responsive td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
+      table.responsive td.n { text-align: left; }
+      table.responsive td.n input { text-align: right; }
+      table.responsive tfoot tr { background: var(--paper-deep); }
+      .toast { right: 12px; left: 12px; bottom: auto; top: 10px; max-width: none; text-align: center; }
+    }
+    @media print {
+      @page { size: letter; margin: 0.6in; }
+      body { background: #fff; }
+      body > *:not(#print-stmt):not(#print-all) { display: none !important; }
+      body[data-print="stmt"] #print-stmt, body[data-print="all"] #print-all { display: block !important; }
+      .stmt { font-size: 10pt; }
+      .stmt tr, .stmt .s-calc, .stmt .s-balance, .stmt .s-parties { break-inside: avoid; }
+      .stmt h4 { break-after: avoid; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    footer.site-footer { margin-top: 40px; background: var(--navy); color: #C9D0DF; padding: 30px 0; font-size: 14px; border-top: 3px solid #C9A227; }
+    footer.site-footer p { margin: 0 0 10px; max-width: 104ch; }
+    footer.site-footer strong { color: #F4EFE6; }
+    footer.site-footer a { color: #F1DC95; }
+
+    .scroll-hint { display: none; font-size: 12.5px; font-weight: 700; color: var(--ink-3); margin: 0 0 6px; text-align: right; }
+    .scroll-hint.show { display: block; }
+    .statement-paper { overflow-x: auto; }
+    #tenant-table input[data-f="name"] { min-width: 176px; }
+    #tenant-table input[data-f="suite"] { min-width: 52px; }
+    #tenant-table input[data-f="sf"] { min-width: 76px; }
+    #tenant-table { min-width: 1260px; }
+    #tenant-table td.n input { min-width: 92px; }
+    #tenant-table td.n input[data-f="stop"], #tenant-table td.n input[data-f="priorOverride"], #tenant-table td.n input[data-f="paidOverride"] { min-width: 128px; }
+    #results-table { min-width: 1080px; }
+    #results-table td:first-child { min-width: 170px; }
+    .stmt table { min-width: 0; }
+    @media (max-width: 900px) { .summary { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      #tenant-table, #results-table { min-width: 0; }
+      .scroll-hint:not(.stmt-hint) { display: none !important; }
+      #tenant-table input[data-f="name"], #tenant-table input[data-f="suite"], #tenant-table input[data-f="sf"] { min-width: 0; }
+      .stmt table { display: table; }
+    }
+
+    .card, .card-body, .table-scroll, .results-grid > *, .wrap { min-width: 0; }
+    .table-scroll { max-width: 100%; }
+
+    @media (max-width: 720px) { #tenant-table td.n input { min-width: 0; } }
+    #rentroll .wrap, #results .wrap { width: min(1560px, 100% - 32px); }
+    #tenant-table th, #tenant-table td, #exp-table th, #exp-table td { padding-left: 4px; padding-right: 4px; }
+    #tenant-table td input, #tenant-table td select { padding-left: 6px; padding-right: 6px; }
+    @media print {
+      @page { size: letter; margin: 0.5in; }
+      .stmt { font-size: 9.2pt; line-height: 1.32; }
+      .stmt .s-ll { font-size: 17pt; }
+      .stmt .s-doc .y { font-size: 18pt; }
+      .stmt .s-parties { margin: 8px 0; }
+      .stmt h4 { margin: 9px 0 4px; }
+      .stmt table { font-size: 8.6pt; }
+      .stmt th, .stmt td { padding: 2px 5px; }
+      .stmt .s-calc > div { padding: 2.5px 8px; }
+      .stmt .s-balance { margin-top: 8px; padding: 6px 12px; break-inside: avoid; }
+      .stmt .s-balance .bl { font-size: 14pt; }
+      .stmt .s-balance .bv { font-size: 16pt; }
+      .stmt .s-notes { margin-top: 6px; font-size: 8.6pt; }
+      .stmt .s-foot { margin-top: 8px; font-size: 7.8pt; }
+      .print-page { break-inside: avoid; }
+    }
+    .pro a.btn-brass, .pro a.btn-brass:hover { color: #14213D; }
+    .stmt-hint { display: none; }
+    @media (max-width: 720px) {
+      .stmt { font-size: 12px; }
+      .stmt table { font-size: 10.5px; }
+      .stmt th, .stmt td { padding: 3px 3px; }
+      .stmt .s-ll { font-size: 18px; }
+      .stmt .s-doc .y { font-size: 19px; }
+      .stmt .s-balance { flex-wrap: wrap; }
+      .stmt .s-balance .bl { font-size: 16px; }
+      .stmt .s-balance .bv { font-size: 18px; }
+      .stmt-hint.show { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to calculator</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" id="top">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="4" fill="#F4EFE6"/><path d="M4 18V9l5-4 5 4v9M14 18v-6h6v6" fill="none" stroke="#14213D" stroke-width="1.4"/><path d="M4 18h16" stroke="#8A6A12" stroke-width="1.6"/></svg>
+        <span><span class="brand-name">Mapline Ops</span><span class="brand-tool">CRE CAM Reconciliation Calculator</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Page sections">
+        <a href="#property">Property</a>
+        <a href="#expenses">Expenses</a>
+        <a href="#rentroll">Rent roll</a>
+        <a href="#results">Reconciliation</a>
+        <a href="#statement">Statements</a>
+        <a href="#export">Export</a>
+        <a href="#pro" class="nav-pro">Pro Pack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Free · runs in your browser · built for Q1 CAM season</p>
+            <h1>Close out the year's CAM, <em>tenant by tenant,</em> and print the statements.</h1>
+            <p class="lede">Enter the building, the operating-expense pool, and the rent roll. The calculator grosses up variable expenses, applies each lease's pro-rata share, base-year stop, and controllable-expense cap, and shows every tenant's balance due or credit against the estimates they paid.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" id="btn-sample-hero">Load the sample retail center</button>
+              <a class="btn" href="#property">Start a blank reconciliation</a>
+            </div>
+            <ul class="hero-points">
+              <li>Gross-up to a target occupancy</li>
+              <li>Base-year stops &amp; controllable caps</li>
+              <li>GL CSV import</li>
+              <li>Printable tenant statements</li>
+            </ul>
+          </div>
+          <figure class="elev" aria-labelledby="elev-cap" style="margin:0">
+            <div class="elev-roof"><b>Saguaro Junction Retail Center</b><span>CAM year 2026</span></div>
+            <div class="bays" aria-hidden="true">
+              <div class="bay"><div class="win"></div><span class="lbl">A · Coffee</span><span class="sf">3,200 sf</span></div>
+              <div class="bay"><div class="win"></div><span class="lbl">B · Dental</span><span class="sf">4,800 sf</span></div>
+              <div class="bay"><div class="win"></div><span class="lbl">C · Outfitters</span><span class="sf">7,500 sf</span></div>
+              <div class="bay"><div class="win"></div><span class="lbl">D · Tax</span><span class="sf">2,500 sf</span></div>
+              <div class="bay"><div class="win"></div><span class="lbl">E · Fitness</span><span class="sf">16,000 sf</span></div>
+            </div>
+            <div class="bays" aria-hidden="true" style="grid-template-columns:1fr;border-bottom:0;margin-top:-1px">
+              <div class="bay vacant" style="padding:4px"><span class="lbl">Vacant · 8,000 sf of 42,000 sf GLA · gross-up to 95%</span></div>
+            </div>
+            <div class="elev-body">
+              <p class="st-title">Sample statement · Suite C · Mesa Trail Outfitters</p>
+              <div class="st-row"><span>Pro-rata share of 7,500 / 42,000 sf</span><span class="dots"></span><span class="amt">17.8571%</span></div>
+              <div class="st-row"><span>Tenant CAM share after 5% cap</span><span class="dots"></span><span class="amt">$43,956.05</span></div>
+              <div class="st-row"><span>Estimated CAM paid (12 × $2,850)</span><span class="dots"></span><span class="amt">−$34,200.00</span></div>
+              <div class="st-row total"><span>Balance due from tenant</span><span class="dots"></span><span class="amt">$9,756.05</span></div>
+            </div>
+            <figcaption id="elev-cap" class="visually-hidden">Illustration of the sample five-tenant retail center and one tenant's reconciliation result.</figcaption>
+          </figure>
+        </div>
+        <div class="notice" role="note">
+          <p><strong>Calculation aid, not legal or accounting advice.</strong> CAM charges follow each lease. Always reconcile against the lease's own definitions of operating expenses, exclusions, gross-up, caps, and base years before sending statements.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="block" id="property" aria-labelledby="property-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">01 · Property</span><h2 id="property-h">Building, occupancy &amp; gross-up</h2>
+          <p>Pro-rata shares use the building's gross leasable area (GLA) as the denominator. Variable expenses are grossed up when actual occupancy is below the gross-up target.</p></div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-sm" id="btn-sample">Load sample</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-blank">Start blank</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field span2"><label for="p-name">Property name</label><input type="text" id="p-name" autocomplete="off"></div>
+              <div class="field span2"><label for="p-landlord">Landlord / management entity</label><input type="text" id="p-landlord" autocomplete="off"></div>
+              <div class="field span2"><label for="p-address">Property address</label><input type="text" id="p-address" autocomplete="off"></div>
+              <div class="field"><label for="p-year">Reconciliation year</label><input type="text" inputmode="numeric" id="p-year"></div>
+              <div class="field"><label for="p-stmt-date">Statement date</label><input type="date" id="p-stmt-date"></div>
+              <div class="field"><label for="p-gla">Building GLA (sq ft)</label><input type="text" inputmode="decimal" class="sf" id="p-gla"></div>
+              <div class="field"><label for="p-grossup">Gross-up target occupancy (%)</label><input type="text" inputmode="decimal" class="pct" id="p-grossup" aria-describedby="p-grossup-h"><p class="hint" id="p-grossup-h">Commonly 95%. Enter 0 or 100 to turn gross-up off.</p></div>
+              <div class="field"><label for="p-occ-override">Occupied sq ft override (optional)</label><input type="text" inputmode="decimal" class="sf" id="p-occ-override" aria-describedby="p-occ-h"><p class="hint" id="p-occ-h">Leave blank to use the leased sq ft of occupied tenants.</p></div>
+              <div class="field"><label for="p-prior-year">Prior-year for caps</label><input type="text" inputmode="numeric" id="p-prior-year" aria-describedby="p-prior-h"><p class="hint" id="p-prior-h">The year the prior controllable amount is from.</p></div>
+              <div class="field"><label for="p-prior-ctrl">Prior-year controllable expenses ($)</label><input type="text" inputmode="decimal" class="money" id="p-prior-ctrl" aria-describedby="p-priorc-h"><p class="hint" id="p-priorc-h">Building-level, after gross-up if your lease grosses up the base. Used for caps.</p></div>
+              <div class="field span2"><label for="p-contact">Remit-to / contact line for statements (optional)</label><input type="text" id="p-contact" autocomplete="off" placeholder="e.g., Questions: Property Accounting · (555) 010-0142"></div>
+            </div>
+            <div class="occ-strip" aria-live="polite">
+              <div class="kpi"><span class="k">Occupied sq ft</span><span class="v" id="k-occ">—</span></div>
+              <div class="kpi"><span class="k">Actual occupancy</span><span class="v" id="k-occpct">—</span></div>
+              <div class="kpi"><span class="k">Gross-up factor</span><span class="v" id="k-factor">—</span></div>
+              <div class="kpi"><span class="k">Tenants</span><span class="v" id="k-tenants">—</span></div>
+            </div>
+            <div class="occ-bar" aria-hidden="true"><div class="fill" id="occ-fill"></div><div class="target" id="occ-target"></div></div>
+            <div class="occ-legend" aria-hidden="true"><span class="l-occ">Occupied</span><span class="l-vac">Vacant</span><span class="l-tgt">Gross-up target</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="expenses" aria-labelledby="expenses-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">02 · Expense pool</span><h2 id="expenses-h">CAM operating expenses</h2>
+          <p>Mark each line <b>Controllable</b> or <b>Non-controllable</b> (caps apply only to controllable expenses) and tick <b>Gross-up</b> for variable expenses such as utilities, janitorial, and landscaping.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Expense pool</h3>
+            <div class="toolbar">
+              <button type="button" class="btn btn-sm" id="btn-add-exp">+ Add expense line</button>
+              <button type="button" class="btn btn-sm" id="btn-sample-gl">Download sample GL CSV</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll responsive">
+              <table class="responsive" id="exp-table">
+                <caption class="visually-hidden">CAM expense pool</caption>
+                <thead><tr>
+                  <th scope="col">GL account</th><th scope="col">Category</th><th scope="col">Classification</th><th scope="col">Gross-up</th>
+                  <th scope="col" class="n">Actual amount ($)</th><th scope="col" class="n">Adjusted amount ($)</th><th scope="col"><span class="visually-hidden">Remove</span></th>
+                </tr></thead>
+                <tbody id="exp-body"></tbody>
+                <tfoot id="exp-foot"></tfoot>
+              </table>
+            </div>
+            <div class="import-panel" id="import-panel">
+              <h4>Import a GL export (CSV)</h4>
+              <p class="hint">Parsed in your browser. Columns are detected from headers such as Account, Category/Description, Amount/Debit, Classification, and Gross-up. Lines with the same category are combined.</p>
+              <div class="toolbar" style="margin-top:8px">
+                <label for="gl-file" class="visually-hidden">GL CSV file</label>
+                <input type="file" id="gl-file" accept=".csv,text/csv,.txt">
+                <div class="field"><label for="gl-mode" class="visually-hidden">Import mode</label>
+                  <select id="gl-mode"><option value="replace">Replace current expense pool</option><option value="append">Add to current expense pool</option></select></div>
+              </div>
+              <div id="gl-map" hidden>
+                <div class="map-grid">
+                  <div class="field"><label for="map-acct">GL account column</label><select id="map-acct"></select></div>
+                  <div class="field"><label for="map-cat">Category column</label><select id="map-cat"></select></div>
+                  <div class="field"><label for="map-amt">Amount column</label><select id="map-amt"></select></div>
+                  <div class="field"><label for="map-class">Classification column</label><select id="map-class"></select></div>
+                  <div class="field"><label for="map-gu">Gross-up column</label><select id="map-gu"></select></div>
+                </div>
+                <div class="toolbar">
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-gl-apply">Import mapped rows</button>
+                  <button type="button" class="btn btn-sm" id="btn-gl-cancel">Cancel import</button>
+                </div>
+                <div class="table-scroll preview-mini" id="gl-preview" tabindex="0" role="region" aria-label="GL import preview"></div>
+              </div>
+              <p class="io-msg" id="gl-msg" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="rentroll" aria-labelledby="rentroll-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">03 · Rent roll</span><h2 id="rentroll-h">Tenants &amp; lease terms</h2>
+          <p>Leave <b>Share override</b> blank to use leased sq ft ÷ GLA. Leave <b>Base-year stop</b> or <b>Cap %</b> blank when the lease has none. Leave <b>Estimates paid</b> blank to use monthly estimate × months.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Rent roll</h3><button type="button" class="btn btn-sm" id="btn-add-tenant">+ Add tenant</button></div>
+          <div class="card-body">
+            <p class="scroll-hint" aria-hidden="true">Swipe sideways to see every column →</p>
+            <div class="table-scroll responsive">
+              <table class="responsive" id="tenant-table">
+                <caption class="visually-hidden">Tenant rent roll and lease terms</caption>
+                <thead><tr>
+                  <th scope="col">Suite</th><th scope="col">Tenant</th><th scope="col">Occupied</th><th scope="col" class="n">Leased sq ft</th>
+                  <th scope="col" class="n">Share override (%)</th><th scope="col" class="n">Base-year stop ($)</th><th scope="col" class="n">Cap (%)</th><th scope="col" class="n">Cap starts (year)</th>
+                  <th scope="col" class="n">Prior controllable override ($)</th><th scope="col" class="n">Monthly estimate ($)</th><th scope="col" class="n">Months</th><th scope="col" class="n">Estimates paid override ($)</th>
+                  <th scope="col"><span class="visually-hidden">Remove</span></th>
+                </tr></thead>
+                <tbody id="tenant-body"></tbody>
+                <tfoot id="tenant-foot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="results" aria-labelledby="results-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">04 · Reconciliation</span><h2 id="results-h">Tenant true-up summary</h2>
+          <p>Positive balances are owed by the tenant; negative balances are credits owed to the tenant.</p></div>
+        </div>
+        <div class="results-grid">
+          <div class="card">
+            <div class="card-body">
+              <p class="scroll-hint" aria-hidden="true">Swipe sideways to see every column →</p>
+              <div class="table-scroll responsive">
+                <table class="responsive" id="results-table">
+                  <caption class="visually-hidden">Per-tenant CAM reconciliation results</caption>
+                  <thead><tr>
+                    <th scope="col">Tenant</th><th scope="col" class="n">Pro-rata share</th><th scope="col" class="n">Controllable after cap</th><th scope="col" class="n">Non-controllable</th>
+                    <th scope="col" class="n">Recoverable pool</th><th scope="col" class="n">Amount over stop</th><th scope="col" class="n">Tenant share</th><th scope="col" class="n">Estimates paid</th><th scope="col" class="n">Balance</th><th scope="col">Status</th>
+                  </tr></thead>
+                  <tbody id="results-body"></tbody>
+                  <tfoot id="results-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="summary">
+            <div class="card">
+              <div class="card-head"><h3>Building summary</h3></div>
+              <div class="card-body">
+                <ul class="sum-list" id="sum-list"></ul>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Review notes</h3></div>
+              <div class="card-body"><ul class="flags" id="flags" aria-live="polite"></ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="statement" aria-labelledby="statement-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">05 · Statements</span><h2 id="statement-h">Tenant CAM reconciliation statement</h2>
+          <p>Preview one tenant's statement, then print it or print every occupied tenant's statement, one per page.</p></div>
+        </div>
+        <div class="stmt-toolbar">
+          <div class="field"><label for="stmt-tenant">Tenant to preview</label><select id="stmt-tenant"></select></div>
+          <button type="button" class="btn btn-primary" id="btn-print-one" data-export="print-one">Print this statement</button>
+          <button type="button" class="btn" id="btn-print-all" data-export="print-all">Print all statements</button>
+        </div>
+        <p class="scroll-hint stmt-hint" id="stmt-hint" aria-hidden="true">Swipe sideways to see the full statement</p>
+        <div class="statement-paper" id="stmt-preview" aria-live="polite" tabindex="0" role="region" aria-label="Tenant statement preview"></div>
+      </div>
+    </section>
+
+    <section class="block" id="export" aria-labelledby="export-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">06 · Export &amp; backup</span><h2 id="export-h">Download results or save your work</h2>
+          <p>Your work is saved automatically in this browser's local storage. Download a JSON backup to keep a copy or move it to another computer.</p></div>
+        </div>
+        <div class="card"><div class="card-body">
+          <div class="ack">
+            <label class="check" for="review-ack"><input type="checkbox" id="review-ack"><span>I understand this tool is a calculation aid, <b>not legal or accounting advice</b>, and I will review each statement against the tenant's lease before sending it.</span></label>
+          </div>
+          <div class="export-cols">
+            <div>
+              <h3 style="margin-top:0">Results</h3>
+              <div class="toolbar">
+                <button type="button" class="btn" data-export="csv-recon">Reconciliation CSV</button>
+                <button type="button" class="btn" data-export="csv-exp">Expense pool CSV</button>
+              </div>
+            </div>
+            <div>
+              <h3 style="margin-top:0">Backup</h3>
+              <div class="toolbar">
+                <button type="button" class="btn" data-export="json">Save JSON backup</button>
+                <label for="json-file" class="btn">Load JSON backup</label>
+                <input type="file" id="json-file" accept=".json,application/json" class="visually-hidden">
+              </div>
+            </div>
+          </div>
+          <p class="io-msg" id="io-msg" role="status" aria-live="polite"></p>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="block" id="method" aria-labelledby="method-h">
+      <div class="wrap">
+        <div class="sec-head"><div><span class="sec-num">07 · Method</span><h2 id="method-h">How the numbers are calculated</h2></div></div>
+        <div class="method">
+          <div class="m"><h3>Gross-up</h3><p>Actual occupancy = occupied sq ft ÷ GLA. If it is below the gross-up target, each variable (gross-up) expense is multiplied by <code>target ÷ actual occupancy</code>. Fixed expenses are unchanged. At or above the target, the factor is 1.</p></div>
+          <div class="m"><h3>Pro-rata share</h3><p><code>leased sq ft ÷ building GLA</code>, unless a share override is entered for that tenant.</p></div>
+          <div class="m"><h3>Controllable cap</h3><p>The cap ceiling is <code>prior-year controllable × (1 + cap%) ^ years since the prior year</code>. A tenant's controllable amount is the lower of adjusted controllable expenses and the ceiling. Caps never increase charges. A cap is skipped before its "cap starts" year.</p></div>
+          <div class="m"><h3>Base-year stop</h3><p>The stop is a building-level annual dollar amount. The tenant pays its pro-rata share of the recoverable pool above the stop: <code>share × max(0, pool − stop)</code>. Caps apply to controllable expenses before the stop is subtracted.</p></div>
+          <div class="m"><h3>True-up</h3><p><code>Balance = tenant share − estimates paid</code>. Estimates paid = monthly estimate × months, unless an override is entered. Positive = balance due from tenant; negative = credit to tenant.</p></div>
+          <div class="m"><h3>Rounding</h3><p>Money is kept in whole cents and rounded half-up at each expense line, cap ceiling, and tenant share, so statements add up exactly.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="pro" aria-labelledby="pro-h">
+      <div class="wrap">
+        <div class="pro">
+          <div>
+            <p class="eyebrow">For landlords reconciling every lease each spring</p>
+            <h2 id="pro-h">CRE CAM Reconciliation &amp; Tenant Statement Pro Pack</h2>
+            <p>A formula workbook, printable statement templates, and lease-review checklists for preparing annual CAM reconciliations across a multi-tenant property.</p>
+            <ul id="pro-list">
+              <li><span><b>Multi-Tenant Annual CAM Reconciliation workbook</b> (.xlsx) with live formulas for gross-up, pro-rata shares, controllable caps, base-year stops, and true-up balances for up to 25 tenants, a per-tenant statement sheet, plus CSV copies of each sheet.</span></li>
+              <li><span><b>Printable Tenant CAM Reconciliation Statement templates</b> in two styles, Ledger Classic and Modern Summary (print-ready HTML + Markdown for each).</span></li>
+              <li><span><b>Lease-Abstract CAM Clause Checklist</b> (HTML + Markdown) for recording each lease's CAM definitions, gross-up, caps, stops, exclusions, and audit rights, informational and non-legal.</span></li>
+              <li><span><b>CAM reconciliation cover letter templates</b>: balance-due and credit versions (HTML + Markdown), informational and non-legal.</span></li>
+              <li><span><b>Quick-Start Guide</b> (HTML + Markdown).</span></li>
+            </ul>
+          </div>
+          <div class="pro-buy">
+            <p class="price" id="pro-price">$39<small>one-time</small></p>
+            <p>Instant .zip download after checkout on Whop. Works alongside the free calculator; nothing here is a subscription.</p>
+            <a class="btn btn-brass" id="btn-pro-checkout" href="https://whop.com/checkout/ch_iRiMPuDcQoWAj0S/" target="_blank" rel="noopener">Get the Pro Pack ($39)</a>
+            <p class="pro-fine">Templates and workbooks are calculation and formatting aids, not legal or accounting advice.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-h">
+      <div class="wrap">
+        <div class="sec-head"><div><span class="sec-num">08 · Questions</span><h2 id="faq-h">Common questions</h2></div></div>
+        <details class="faq"><summary>Where is my data stored?</summary><p>In this browser's local storage on this device. Nothing you type or import is uploaded. Clearing browser data removes it, so download a JSON backup regularly.</p></details>
+        <details class="faq"><summary>Which expenses should be grossed up?</summary><p>Usually variable expenses that rise with occupancy, such as common-area utilities, janitorial, and sometimes landscaping or security. Fixed costs such as taxes and insurance are usually not grossed up. Your leases control which expenses are variable, so check each lease.</p></details>
+        <details class="faq"><summary>How do caps compound?</summary><p>The ceiling grows from the prior-year controllable amount by the cap percentage for each year since the prior year. If the cap first applies in a later year, enter that year in "Cap starts" and the cap is skipped until then. Some leases use cumulative caps measured from a base year or caps on the tenant's share; model those with the prior controllable override or review the result manually.</p></details>
+        <details class="faq"><summary>Does this handle tenant-specific exclusions?</summary><p>Not as separate expense pools. If a lease excludes a category, you can enter a share override or adjust the statement manually, and note it on the statement. The Pro Pack checklist helps record those lease differences.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <div id="print-stmt" aria-hidden="true"></div>
+  <div id="print-all" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Private by design:</strong> Your expense pools, rent rolls, and tenant statements stay 100% in your browser; page views use cookieless Cloudflare Web Analytics and Google Fonts.</p>
+      <p><strong>Not legal or accounting advice:</strong> This is a calculation and statement-formatting utility. It does not provide legal, accounting, or tax advice, does not interpret leases, and does not replace review by a qualified property accountant, attorney, or lease auditor.</p>
+      <p><strong>Independent:</strong> Mapline Ops is not affiliated with, endorsed by, or sponsored by Yardi Systems, MRI Software, STRATAFOLIO, BOMA International, or any landlord, tenant, or property-management software provider.</p>
+      <p>© 2026 Mapline Ops · CRE CAM Reconciliation &amp; Tenant Statement Calculator</p>
+    </div>
+  </footer>
+  <script>
+(function () {
+  "use strict";
+  var STORE_KEY = "maplineops.creCamCalculator.v1";
+  var SCHEMA = "mapline-ops/cre-cam-calculator/v1";
+  var DISCLAIMER = "Calculation aid only - not legal or accounting advice. Verify against each lease before sending statements.";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") e.className = attrs[k]; else if (k === "dataset") Object.keys(attrs[k]).forEach(function (d) { e.dataset[d] = attrs[k][d]; }); else e.setAttribute(k, attrs[k]);
+    });
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  var uidN = 0;
+  function uid() { uidN++; return "r" + Date.now().toString(36) + uidN.toString(36); }
+
+  /* ---------- number helpers (integer cents, half-up) ---------- */
+  function roundDiv(n, d) { // n, d integers >= 0 -> half-up
+    return Math.floor((2 * n + d) / (2 * d));
+  }
+  function parseNum(v) {
+    if (v === null || v === undefined) return null;
+    var s = String(v).trim();
+    if (s === "") return null;
+    var neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (/-\s*$/.test(s)) { neg = true; s = s.replace(/-\s*$/, ""); }
+    s = s.replace(/[$,%\s]/g, "");
+    if (/^-/.test(s)) { neg = !neg; s = s.slice(1); }
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    var n = Number(s);
+    return neg ? -n : n;
+  }
+  function parseCents(v) {
+    var n = parseNum(v);
+    if (n === null) return null;
+    if (isNaN(n)) return NaN;
+    return Math.round(n * 100 + (n >= 0 ? 1e-7 : -1e-7));
+  }
+  function fmtMoney(c) {
+    if (c === null || c === undefined || isNaN(c)) return "—";
+    var neg = c < 0; var a = Math.abs(Math.round(c));
+    var s = Math.floor(a / 100).toLocaleString("en-US") + "." + String(a % 100).padStart(2, "0");
+    return (neg ? "−$" : "$") + s;
+  }
+  function plainMoney(c) { if (c === null || c === undefined || isNaN(c)) return ""; return (c < 0 ? "-" : "") + (Math.abs(c) / 100).toFixed(2); }
+  function fmtPct(x, d) { if (x === null || isNaN(x)) return "—"; return (x * 100).toFixed(d === undefined ? 4 : d) + "%"; }
+  function fmtNum(n) { if (n === null || isNaN(n)) return "—"; return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+
+  /* ---------- state ---------- */
+  function blankState() {
+    return { property: { name: "", landlord: "", address: "", year: String(new Date().getFullYear() - 1), stmtDate: "", gla: "", grossUp: "95", occOverride: "", priorYear: String(new Date().getFullYear() - 2), priorCtrl: "", contact: "" }, expenses: [], tenants: [] };
+  }
+  function sampleState() {
+    return {
+      property: { name: "Saguaro Junction Retail Center", landlord: "Saguaro Junction Holdings LLC", address: "1840 W Baseline Road, Mesa, AZ 85202", year: "2026", stmtDate: "2027-02-26", gla: "42000", grossUp: "95", occOverride: "", priorYear: "2025", priorCtrl: "90500", contact: "Questions: Property Accounting · (555) 010-0142" },
+      expenses: [
+        { id: uid(), acct: "6100", category: "Real estate taxes", cls: "non", grossUp: false, amount: "78400.00" },
+        { id: uid(), acct: "6200", category: "Property insurance", cls: "non", grossUp: false, amount: "26750.00" },
+        { id: uid(), acct: "6300", category: "Common area utilities", cls: "non", grossUp: true, amount: "39180.00" },
+        { id: uid(), acct: "6400", category: "Landscaping & irrigation", cls: "ctrl", grossUp: true, amount: "16920.00" },
+        { id: uid(), acct: "6410", category: "Janitorial & porter", cls: "ctrl", grossUp: true, amount: "21460.00" },
+        { id: uid(), acct: "6500", category: "Repairs & maintenance", cls: "ctrl", grossUp: false, amount: "24315.00" },
+        { id: uid(), acct: "6510", category: "Parking lot sweeping", cls: "ctrl", grossUp: true, amount: "6840.00" },
+        { id: uid(), acct: "6600", category: "Management fee", cls: "ctrl", grossUp: false, amount: "18600.00" },
+        { id: uid(), acct: "6700", category: "Security patrol", cls: "ctrl", grossUp: true, amount: "8940.00" }
+      ],
+      tenants: [
+        { id: uid(), suite: "A", name: "Copper Kettle Coffee", occupied: true, sf: "3200", shareOverride: "", stop: "", cap: "", capStart: "", priorOverride: "", monthly: "1120.00", months: "12", paidOverride: "" },
+        { id: uid(), suite: "B", name: "Sonoran Family Dental", occupied: true, sf: "4800", shareOverride: "", stop: "168000.00", cap: "", capStart: "", priorOverride: "", monthly: "1640.00", months: "12", paidOverride: "" },
+        { id: uid(), suite: "C", name: "Mesa Trail Outfitters", occupied: true, sf: "7500", shareOverride: "", stop: "", cap: "5", capStart: "", priorOverride: "", monthly: "2850.00", months: "12", paidOverride: "" },
+        { id: uid(), suite: "D", name: "Palo Verde Tax Studio", occupied: true, sf: "2500", shareOverride: "", stop: "155000.00", cap: "4", capStart: "", priorOverride: "", monthly: "790.00", months: "12", paidOverride: "" },
+        { id: uid(), suite: "E", name: "Redstone Fitness", occupied: true, sf: "16000", shareOverride: "", stop: "", cap: "6", capStart: "", priorOverride: "", monthly: "5400.00", months: "12", paidOverride: "" }
+      ]
+    };
+  }
+  var S = blankState();
+
+  /* ---------- engine ---------- */
+  function compute() {
+    var P = S.property, flags = [];
+    var gla = parseNum(P.gla); if (gla === null || isNaN(gla) || gla <= 0) { if (S.tenants.length || S.expenses.length) flags.push(["Building GLA missing", "Enter the building's gross leasable area to calculate pro-rata shares."]); gla = null; }
+    var target = parseNum(P.grossUp); if (target === null) target = 100; if (isNaN(target) || target < 0 || target > 100) { flags.push(["Gross-up target invalid", "Enter a gross-up target between 0 and 100%."]); target = 100; }
+    var year = parseInt(P.year, 10); if (isNaN(year)) year = null;
+    var priorYear = parseInt(P.priorYear, 10); if (isNaN(priorYear)) priorYear = null;
+    var priorCtrl = parseCents(P.priorCtrl); if (isNaN(priorCtrl)) { flags.push(["Prior-year controllable expenses invalid", "The prior-year controllable amount is not a number."]); priorCtrl = null; }
+
+    var leasedOcc = 0, leasedAll = 0;
+    S.tenants.forEach(function (t) { var sf = parseNum(t.sf); if (sf !== null && !isNaN(sf) && sf > 0) { leasedAll += sf; if (t.occupied) leasedOcc += sf; } });
+    var occOv = parseNum(P.occOverride);
+    var occupied = leasedOcc;
+    if (occOv !== null) { if (isNaN(occOv) || occOv < 0) flags.push(["Occupied sq ft override invalid", "The occupied sq ft override is not a valid number; leased occupied sq ft is used instead."]); else occupied = occOv; }
+    if (gla && leasedAll > gla + 1e-9) flags.push(["Leased area exceeds GLA", "Tenant leased sq ft totals " + fmtNum(leasedAll) + " sf, more than the building GLA of " + fmtNum(gla) + " sf."]);
+    var occRatio = gla ? occupied / gla : null;
+    if (occRatio !== null && occRatio > 1.0000001) flags.push(["Occupancy above 100%", "Occupied sq ft is more than the building GLA."]);
+    var factor = 1;
+    if (target > 0 && occRatio !== null && occRatio > 0 && occRatio < target / 100) factor = (target / 100) / occRatio;
+    if (occRatio === 0 && target > 0 && S.expenses.length) flags.push(["Occupancy is zero", "Gross-up cannot be calculated with zero occupied sq ft; the factor is 1."]);
+
+    var lines = [], actualTotal = 0, adjTotal = 0, ctrl = 0, non = 0, badExp = 0;
+    S.expenses.forEach(function (e) {
+      var c = parseCents(e.amount);
+      var invalid = isNaN(c);
+      if (invalid) badExp++;
+      if (c === null || invalid) c = 0;
+      var adj = e.grossUp ? Math.round(c * factor + (c >= 0 ? 1e-7 : -1e-7)) : c;
+      lines.push({ e: e, actual: c, adjusted: adj, invalid: invalid });
+      actualTotal += c; adjTotal += adj;
+      if (e.cls === "ctrl") ctrl += adj; else non += adj;
+    });
+    if (badExp) flags.push(["Expense amounts invalid", badExp + " expense line(s) have an amount that is not a number and were treated as $0.00."]);
+
+    var years = (year !== null && priorYear !== null) ? Math.max(1, year - priorYear) : 1;
+    var rows = [];
+    S.tenants.forEach(function (t) {
+      var notes = [];
+      var sf = parseNum(t.sf); if (sf === null || isNaN(sf) || sf < 0) { if (t.sf !== "" && isNaN(sf)) notes.push("Leased sq ft is not a number"); sf = 0; }
+      var ov = parseNum(t.shareOverride);
+      var share;
+      if (ov !== null && !isNaN(ov)) share = ov / 100; else { share = gla ? sf / gla : 0; if (ov !== null && isNaN(ov)) notes.push("Share override is not a number"); }
+      var stop = parseCents(t.stop); if (isNaN(stop)) { notes.push("Base-year stop is not a number"); stop = null; }
+      var cap = parseNum(t.cap); if (isNaN(cap) || (cap !== null && cap < 0)) { notes.push("Cap % is not valid"); cap = null; }
+      var capStart = parseInt(t.capStart, 10); if (isNaN(capStart)) capStart = null;
+      var pOv = parseCents(t.priorOverride); if (isNaN(pOv)) { notes.push("Prior controllable override is not a number"); pOv = null; }
+      var allowed = ctrl, ceiling = null, capStatus = "No cap";
+      if (cap !== null) {
+        if (capStart !== null && year !== null && year < capStart) capStatus = "Cap starts " + capStart;
+        else {
+          var base = pOv !== null ? pOv : priorCtrl;
+          if (base === null) { capStatus = "Cap not applied: no prior-year controllable"; notes.push("Cap of " + cap + "% not applied because no prior-year controllable expenses are entered"); }
+          else {
+            ceiling = Math.round(base * Math.pow(1 + cap / 100, years) + 1e-7);
+            allowed = Math.min(ctrl, ceiling);
+            capStatus = allowed < ctrl ? "Cap applied" : "Under cap";
+          }
+        }
+      }
+      var pool = allowed + non;
+      var excess = stop !== null ? Math.max(0, pool - stop) : pool;
+      var tshare = Math.round(share * excess + 1e-7);
+      var monthly = parseCents(t.monthly); if (isNaN(monthly)) { notes.push("Monthly estimate is not a number"); monthly = 0; } if (monthly === null) monthly = 0;
+      var months = parseNum(t.months); if (months === null) months = 12; if (isNaN(months) || months < 0) { notes.push("Months is not valid"); months = 12; }
+      var paidOv = parseCents(t.paidOverride); if (isNaN(paidOv)) { notes.push("Estimates paid override is not a number"); paidOv = null; }
+      var paid = paidOv !== null ? paidOv : Math.round(monthly * months + 1e-7);
+      var balance = tshare - paid;
+      rows.push({ t: t, sf: sf, share: share, stop: stop, cap: cap, allowed: allowed, ceiling: ceiling, capStatus: capStatus, non: non, pool: pool, excess: excess, tshare: tshare, monthly: monthly, months: months, paid: paid, balance: balance, notes: notes, billed: !!t.occupied });
+    });
+    var billed = rows.filter(function (r) { return r.billed; });
+    var sumShare = billed.reduce(function (a, r) { return a + r.tshare; }, 0);
+    var sumPaid = billed.reduce(function (a, r) { return a + r.paid; }, 0);
+    var sumBal = billed.reduce(function (a, r) { return a + r.balance; }, 0);
+    var shareTotal = billed.reduce(function (a, r) { return a + r.share; }, 0);
+    if (shareTotal > 1.0000001) flags.push(["Pro-rata shares exceed 100%", "Occupied tenants' pro-rata shares total " + fmtPct(shareTotal) + "."]);
+    rows.forEach(function (r) { r.notes.forEach(function (n) { flags.push([(r.t.name || "Tenant") + ": " + n, "Check this tenant's rent roll entries."]); }); });
+    return { gla: gla, target: target, occupied: occupied, occRatio: occRatio, factor: factor, lines: lines, actualTotal: actualTotal, adjTotal: adjTotal, ctrl: ctrl, non: non, years: years, rows: rows, sumShare: sumShare, sumPaid: sumPaid, sumBal: sumBal, flags: flags, year: year };
+  }
+
+  /* ---------- property fields ---------- */
+  var PFIELDS = { "p-name": "name", "p-landlord": "landlord", "p-address": "address", "p-year": "year", "p-stmt-date": "stmtDate", "p-gla": "gla", "p-grossup": "grossUp", "p-occ-override": "occOverride", "p-prior-year": "priorYear", "p-prior-ctrl": "priorCtrl", "p-contact": "contact" };
+  function fillProperty() { Object.keys(PFIELDS).forEach(function (id) { $(id).value = S.property[PFIELDS[id]] || ""; }); }
+  Object.keys(PFIELDS).forEach(function (id) {
+    $(id).addEventListener("input", function () { S.property[PFIELDS[id]] = this.value; refresh(); save(); });
+  });
+
+  /* ---------- expense table ---------- */
+  function renderExpenses() {
+    var tb = $("exp-body"); clear(tb);
+    if (!S.expenses.length) {
+      var tr0 = el("tr"); var td0 = el("td", { colspan: "7" }, "No expense lines yet. Add a line or import a GL CSV."); td0.style.color = "var(--ink-3)"; tr0.appendChild(td0); tb.appendChild(tr0);
+    }
+    S.expenses.forEach(function (e, i) {
+      var tr = el("tr", { dataset: { id: e.id } });
+      function cell(label) { var td = el("td", { "data-label": label }); tr.appendChild(td); return td; }
+      var c1 = cell("GL account"); var ia = el("input", { type: "text", "aria-label": "GL account for line " + (i + 1), dataset: { f: "acct" } }); ia.value = e.acct; c1.appendChild(ia);
+      var c2 = cell("Category"); var ic = el("input", { type: "text", "aria-label": "Category for line " + (i + 1), dataset: { f: "category" } }); ic.value = e.category; c2.appendChild(ic);
+      var c3 = cell("Classification"); var sc = el("select", { "aria-label": "Classification for " + (e.category || "line " + (i + 1)), dataset: { f: "cls" } });
+      sc.appendChild(el("option", { value: "ctrl" }, "Controllable")); sc.appendChild(el("option", { value: "non" }, "Non-controllable")); sc.value = e.cls; c3.appendChild(sc);
+      var c4 = cell("Gross-up"); var lg = el("label", { class: "check" }); var ig = el("input", { type: "checkbox", "aria-label": "Gross up " + (e.category || "line " + (i + 1)), dataset: { f: "grossUp" } }); ig.checked = !!e.grossUp; lg.appendChild(ig); lg.appendChild(el("span", null, "Variable")); c4.appendChild(lg);
+      var c5 = cell("Actual amount ($)"); c5.className = "n"; var im = el("input", { type: "text", inputmode: "decimal", class: "money", "aria-label": "Actual amount for " + (e.category || "line " + (i + 1)), dataset: { f: "amount" } }); im.value = e.amount; c5.appendChild(im);
+      var c6 = cell("Adjusted amount ($)"); c6.className = "n"; c6.dataset.calc = "adj";
+      var c7 = cell("Remove"); var rb = el("button", { type: "button", class: "btn btn-sm btn-icon btn-danger", "aria-label": "Remove " + (e.category || "expense line " + (i + 1)), dataset: { rm: e.id } }, "✕"); c7.appendChild(rb);
+      tb.appendChild(tr);
+    });
+  }
+  $("exp-body").addEventListener("input", function (ev) {
+    var f = ev.target.dataset.f; if (!f) return;
+    var id = ev.target.closest("tr").dataset.id; var e = S.expenses.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    if (f === "grossUp") e.grossUp = ev.target.checked; else e[f] = ev.target.value;
+    if (f === "amount") { var c = parseCents(e.amount); ev.target.setAttribute("aria-invalid", isNaN(c) ? "true" : "false"); }
+    refresh(); save();
+  });
+  $("exp-body").addEventListener("change", function (ev) { if (ev.target.dataset.f === "cls" || ev.target.dataset.f === "grossUp") { var id = ev.target.closest("tr").dataset.id; var e = S.expenses.filter(function (x) { return x.id === id; })[0]; if (e) { if (ev.target.dataset.f === "cls") e.cls = ev.target.value; refresh(); save(); } } });
+  $("exp-body").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-rm]"); if (!b) return;
+    S.expenses = S.expenses.filter(function (x) { return x.id !== b.dataset.rm; });
+    renderExpenses(); refresh(); save(); $("btn-add-exp").focus(); toast("Expense line removed.");
+  });
+  $("btn-add-exp").addEventListener("click", function () {
+    var e = { id: uid(), acct: "", category: "", cls: "ctrl", grossUp: false, amount: "" }; S.expenses.push(e);
+    renderExpenses(); refresh(); save();
+    var inp = $("exp-body").querySelector('tr[data-id="' + e.id + '"] input[data-f="category"]'); if (inp) inp.focus();
+  });
+
+  /* ---------- tenant table ---------- */
+  var TCOLS = [
+    ["suite", "Suite", "text"], ["name", "Tenant", "text"], ["occupied", "Occupied", "check"], ["sf", "Leased sq ft", "sf"],
+    ["shareOverride", "Share override (%)", "pct"], ["stop", "Base-year stop ($)", "money"], ["cap", "Cap (%)", "pct"], ["capStart", "Cap starts (year)", "text"],
+    ["priorOverride", "Prior controllable override ($)", "money"], ["monthly", "Monthly estimate ($)", "money"], ["months", "Months", "text"], ["paidOverride", "Estimates paid override ($)", "money"]
+  ];
+  function renderTenants() {
+    var tb = $("tenant-body"); clear(tb);
+    if (!S.tenants.length) { var tr0 = el("tr"); var td0 = el("td", { colspan: "13" }, "No tenants yet. Add a tenant to the rent roll."); td0.style.color = "var(--ink-3)"; tr0.appendChild(td0); tb.appendChild(tr0); }
+    S.tenants.forEach(function (t, i) {
+      var tr = el("tr", { dataset: { id: t.id } });
+      var who = t.name || "tenant " + (i + 1);
+      TCOLS.forEach(function (c) {
+        var td = el("td", { "data-label": c[1] });
+        if (c[2] === "check") { var lg = el("label", { class: "check" }); var ic = el("input", { type: "checkbox", "aria-label": who + " is occupied", dataset: { f: c[0] } }); ic.checked = !!t.occupied; lg.appendChild(ic); lg.appendChild(el("span", null, "Yes")); td.appendChild(lg); }
+        else { if (c[2] !== "text") td.className = "n"; var inp = el("input", { type: "text", class: c[2] === "text" ? "" : c[2], inputmode: c[2] === "text" ? "text" : "decimal", "aria-label": c[1] + " for " + who, dataset: { f: c[0] } }); inp.value = t[c[0]]; td.appendChild(inp); }
+        tr.appendChild(td);
+      });
+      var c7 = el("td", { "data-label": "Remove" }); c7.appendChild(el("button", { type: "button", class: "btn btn-sm btn-icon btn-danger", "aria-label": "Remove " + who, dataset: { rm: t.id } }, "✕")); tr.appendChild(c7);
+      tb.appendChild(tr);
+    });
+  }
+  function tenantEdit(ev) {
+    var f = ev.target.dataset.f; if (!f) return;
+    var id = ev.target.closest("tr").dataset.id; var t = S.tenants.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    if (f === "occupied") t.occupied = ev.target.checked; else t[f] = ev.target.value;
+    if (["sf", "shareOverride", "stop", "cap", "priorOverride", "monthly", "months", "paidOverride"].indexOf(f) >= 0) ev.target.setAttribute("aria-invalid", isNaN(parseNum(t[f])) ? "true" : "false");
+    refresh(); save();
+  }
+  $("tenant-body").addEventListener("input", tenantEdit);
+  $("tenant-body").addEventListener("change", function (ev) { if (ev.target.dataset.f === "occupied") tenantEdit(ev); });
+  $("tenant-body").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-rm]"); if (!b) return;
+    S.tenants = S.tenants.filter(function (x) { return x.id !== b.dataset.rm; });
+    renderTenants(); refresh(); save(); $("btn-add-tenant").focus(); toast("Tenant removed.");
+  });
+  $("btn-add-tenant").addEventListener("click", function () {
+    var t = { id: uid(), suite: "", name: "", occupied: true, sf: "", shareOverride: "", stop: "", cap: "", capStart: "", priorOverride: "", monthly: "", months: "12", paidOverride: "" }; S.tenants.push(t);
+    renderTenants(); refresh(); save();
+    var inp = $("tenant-body").querySelector('tr[data-id="' + t.id + '"] input[data-f="name"]'); if (inp) inp.focus();
+  });
+
+  /* ---------- refresh computed views ---------- */
+  var lastR = null;
+  function refresh() {
+    var R = compute(); lastR = R;
+    $("k-occ").textContent = fmtNum(R.occupied);
+    $("k-occpct").textContent = R.occRatio === null ? "—" : fmtPct(R.occRatio, 2);
+    $("k-factor").textContent = R.factor.toFixed(6);
+    $("k-tenants").textContent = String(S.tenants.length);
+    $("occ-fill").style.width = (R.occRatio === null ? 0 : Math.min(100, R.occRatio * 100)) + "%";
+    $("occ-target").style.left = Math.min(100, R.target) + "%";
+    // expense adjusted column
+    R.lines.forEach(function (l) {
+      var tr = $("exp-body").querySelector('tr[data-id="' + l.e.id + '"]'); if (!tr) return;
+      var td = tr.querySelector('[data-calc="adj"]'); td.textContent = l.invalid ? "Invalid" : fmtMoney(l.adjusted);
+      if (l.e.grossUp && R.factor !== 1 && !l.invalid) { td.appendChild(el("span", { class: "cell-sub" }, "× " + R.factor.toFixed(4))); }
+    });
+    var tf = $("exp-foot"); clear(tf);
+    if (S.expenses.length) {
+      var fr = el("tr"); fr.appendChild(el("td", { colspan: "4", "data-label": "Totals" }, "Totals (controllable " + fmtMoney(R.ctrl) + " · non-controllable " + fmtMoney(R.non) + " adjusted)"));
+      var a = el("td", { class: "n", "data-label": "Actual total" }, fmtMoney(R.actualTotal)); fr.appendChild(a);
+      fr.appendChild(el("td", { class: "n", "data-label": "Adjusted total" }, fmtMoney(R.adjTotal))); fr.appendChild(el("td")); tf.appendChild(fr);
+    }
+    var ttf = $("tenant-foot"); clear(ttf);
+    if (S.tenants.length) {
+      var tot = S.tenants.reduce(function (s, t) { var v = parseNum(t.sf); return s + (v && !isNaN(v) ? v : 0); }, 0);
+      var tr2 = el("tr"); tr2.appendChild(el("td", { colspan: "3", "data-label": "Total" }, "Total leased sq ft")); tr2.appendChild(el("td", { class: "n", "data-label": "Leased sq ft" }, fmtNum(tot))); tr2.appendChild(el("td", { colspan: "9" })); ttf.appendChild(tr2);
+    }
+    renderResults(R);
+    renderSummary(R);
+    renderStmtSelect(R);
+    renderStmtPreview(R);
+    updateHints();
+    updateStmtHint();
+  }
+
+  function statusOf(r) { if (!r.billed) return "Vacant / not billed"; return r.balance > 0 ? "Balance due" : r.balance < 0 ? "Credit" : "Settled"; }
+  function renderResults(R) {
+    var tb = $("results-body"); clear(tb);
+    if (!R.rows.length) { var tr0 = el("tr"); tr0.appendChild(el("td", { colspan: "10" }, "Add tenants to see reconciliation results.")); tb.appendChild(tr0); }
+    R.rows.forEach(function (r) {
+      var tr = el("tr");
+      var td = el("td", { "data-label": "Tenant" }); td.appendChild(el("span", null, (r.t.suite ? r.t.suite + " · " : "") + (r.t.name || "(unnamed tenant)")));
+      var sub = []; if (r.capStatus !== "No cap") sub.push(r.capStatus); if (r.stop !== null) sub.push("Stop " + fmtMoney(r.stop));
+      if (sub.length) td.appendChild(el("span", { class: "cell-sub" }, sub.join(" · ")));
+      tr.appendChild(td);
+      function n(label, v, cls) { var d = el("td", { class: "n" + (cls ? " " + cls : ""), "data-label": label }, v); tr.appendChild(d); }
+      n("Pro-rata share", fmtPct(r.share));
+      n("Controllable after cap", fmtMoney(r.allowed));
+      n("Non-controllable", fmtMoney(r.non));
+      n("Recoverable pool", fmtMoney(r.pool));
+      n("Amount over stop", fmtMoney(r.excess));
+      n("Tenant share", fmtMoney(r.tshare));
+      n("Estimates paid", fmtMoney(r.paid));
+      n("Balance", fmtMoney(r.balance), r.billed ? (r.balance > 0 ? "t-due" : r.balance < 0 ? "t-credit" : "") : "");
+      var st = el("td", { "data-label": "Status" }); var s = statusOf(r);
+      st.appendChild(el("span", { class: "pill " + (!r.billed || r.balance === 0 ? "even" : r.balance > 0 ? "due" : "credit") }, s));
+      tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    var tf = $("results-foot"); clear(tf);
+    if (R.rows.length) {
+      var fr = el("tr"); fr.appendChild(el("td", { "data-label": "Total" }, "Total (occupied tenants)"));
+      for (var i = 0; i < 5; i++) fr.appendChild(el("td"));
+      fr.appendChild(el("td", { class: "n", "data-label": "Tenant share" }, fmtMoney(R.sumShare)));
+      fr.appendChild(el("td", { class: "n", "data-label": "Estimates paid" }, fmtMoney(R.sumPaid)));
+      fr.appendChild(el("td", { class: "n", "data-label": "Balance" }, fmtMoney(R.sumBal)));
+      fr.appendChild(el("td")); tf.appendChild(fr);
+    }
+  }
+  function renderSummary(R) {
+    var ul = $("sum-list"); clear(ul);
+    function li(k, v, big) { var l = el("li", big ? { class: "big" } : null); l.appendChild(el("span", null, k)); l.appendChild(el("b", null, v)); ul.appendChild(l); }
+    li("Actual expenses", fmtMoney(R.actualTotal));
+    li("Gross-up adjustment", fmtMoney(R.adjTotal - R.actualTotal));
+    li("Adjusted expense pool", fmtMoney(R.adjTotal), true);
+    li("Controllable (adjusted)", fmtMoney(R.ctrl));
+    li("Non-controllable (adjusted)", fmtMoney(R.non));
+    li("Tenant shares billed", fmtMoney(R.sumShare));
+    li("Estimates collected", fmtMoney(R.sumPaid));
+    li("Net true-up (due − credits)", fmtMoney(R.sumBal), true);
+    li("Landlord share (vacancy, caps, stops)", fmtMoney(R.adjTotal - R.sumShare));
+    var fl = $("flags"); clear(fl);
+    if (!R.flags.length) { var ok = el("li", { class: "ok" }); ok.appendChild(el("strong", null, "No issues flagged")); ok.appendChild(document.createTextNode("Inputs look consistent. Still review each statement against the lease.")); fl.appendChild(ok); }
+    R.flags.forEach(function (f) { var l = el("li"); l.appendChild(el("strong", null, f[0])); l.appendChild(document.createTextNode(f[1])); fl.appendChild(l); });
+  }
+
+  function updateHints() {
+    document.querySelectorAll(".scroll-hint").forEach(function (h) {
+      var sc = h.nextElementSibling; h.classList.toggle("show", !!sc && sc.scrollWidth > sc.clientWidth + 2);
+    });
+  }
+  function updateStmtHint() { var sp = $("stmt-preview"); $("stmt-hint").classList.toggle("show", sp.scrollWidth > sp.clientWidth + 2); }
+  window.addEventListener("resize", function () { updateHints(); updateStmtHint(); });
+
+  /* ---------- statement ---------- */
+  var stmtSel = null;
+  function renderStmtSelect(R) {
+    var sel = $("stmt-tenant"); var prev = stmtSel || sel.value; clear(sel);
+    R.rows.forEach(function (r) { sel.appendChild(el("option", { value: r.t.id }, (r.t.suite ? "Suite " + r.t.suite + " · " : "") + (r.t.name || "(unnamed tenant)") + (r.billed ? "" : " (not billed)"))); });
+    if (!R.rows.length) sel.appendChild(el("option", { value: "" }, "No tenants"));
+    if (prev && R.rows.some(function (r) { return r.t.id === prev; })) sel.value = prev;
+    stmtSel = sel.value;
+  }
+  $("stmt-tenant").addEventListener("change", function () { stmtSel = this.value; renderStmtPreview(lastR); });
+
+  function fmtDate(s) { if (!s) return ""; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m) return s; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }); }
+
+  function buildStatement(R, r) {
+    var P = S.property;
+    var d = el("div", { class: "stmt" });
+    var top = el("div", { class: "s-top" });
+    var l = el("div"); l.appendChild(el("p", { class: "s-ll" }, P.landlord || "Landlord")); l.appendChild(el("p", { class: "s-sub" }, P.name || "")); if (P.address) l.appendChild(el("p", { class: "s-sub" }, P.address));
+    top.appendChild(l);
+    var rr = el("div", { class: "s-doc" }); rr.appendChild(el("p", { class: "t" }, "CAM Reconciliation Statement")); rr.appendChild(el("p", { class: "y" }, P.year ? "Year " + P.year : "")); if (P.stmtDate) rr.appendChild(el("p", { class: "s-sub" }, "Statement date: " + fmtDate(P.stmtDate)));
+    top.appendChild(rr); d.appendChild(top);
+
+    var pp = el("div", { class: "s-parties" });
+    var a = el("div"); a.appendChild(el("h3", null, "Prepared for")); a.appendChild(el("p", null, r.t.name || "(unnamed tenant)")); a.appendChild(el("p", null, (r.t.suite ? "Suite " + r.t.suite + " · " : "") + fmtNum(r.sf) + " sq ft leased")); pp.appendChild(a);
+    var b = el("div"); b.appendChild(el("h3", null, "Building"));
+    b.appendChild(el("p", null, "GLA: " + (R.gla ? fmtNum(R.gla) : "—") + " sq ft · Occupied: " + fmtNum(R.occupied) + " sq ft (" + (R.occRatio === null ? "—" : fmtPct(R.occRatio, 2)) + ")"));
+    b.appendChild(el("p", null, "Gross-up target: " + R.target + "% · Gross-up factor: " + R.factor.toFixed(6)));
+    b.appendChild(el("p", null, "Pro-rata share: " + fmtPct(r.share) + (parseNum(r.t.shareOverride) !== null && !isNaN(parseNum(r.t.shareOverride)) ? " (per lease)" : " (" + fmtNum(r.sf) + " ÷ " + (R.gla ? fmtNum(R.gla) : "—") + ")")));
+    pp.appendChild(b); d.appendChild(pp);
+
+    d.appendChild(el("h4", null, "Operating expense pool"));
+    var t = el("table"); var th = el("thead"); var htr = el("tr");
+    ["Category", "Class", "Actual", "Gross-up", "Adjusted"].forEach(function (h, i) { htr.appendChild(el("th", { scope: "col", class: i >= 2 ? "n" : "" }, h)); });
+    th.appendChild(htr); t.appendChild(th);
+    var tb = el("tbody");
+    R.lines.forEach(function (ln) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, (ln.e.acct ? ln.e.acct + " · " : "") + (ln.e.category || "(uncategorized)")));
+      tr.appendChild(el("td", null, ln.e.cls === "ctrl" ? "Controllable" : "Non-controllable"));
+      tr.appendChild(el("td", { class: "n" }, fmtMoney(ln.actual)));
+      tr.appendChild(el("td", { class: "n" }, ln.e.grossUp ? (R.factor !== 1 ? "× " + R.factor.toFixed(4) : "Yes (factor 1)") : "No"));
+      tr.appendChild(el("td", { class: "n" }, fmtMoney(ln.adjusted)));
+      tb.appendChild(tr);
+    });
+    var s1 = el("tr", { class: "sub" }); s1.appendChild(el("td", { colspan: "4" }, "Controllable expenses, adjusted")); s1.appendChild(el("td", { class: "n" }, fmtMoney(R.ctrl))); tb.appendChild(s1);
+    var s2 = el("tr", { class: "sub" }); s2.appendChild(el("td", { colspan: "4" }, "Non-controllable expenses, adjusted")); s2.appendChild(el("td", { class: "n" }, fmtMoney(R.non))); tb.appendChild(s2);
+    var s3 = el("tr", { class: "sub" }); s3.appendChild(el("td", { colspan: "2" }, "Total")); s3.appendChild(el("td", { class: "n" }, fmtMoney(R.actualTotal))); s3.appendChild(el("td")); s3.appendChild(el("td", { class: "n" }, fmtMoney(R.adjTotal))); tb.appendChild(s3);
+    t.appendChild(tb); d.appendChild(t);
+
+    d.appendChild(el("h4", null, "Tenant calculation"));
+    var g = el("div", { class: "s-calc" });
+    function row(label, small, val, tot) {
+      var x = el("div", tot ? { class: "lbl tot" } : { class: "lbl" }); x.appendChild(document.createTextNode(label)); if (small) x.appendChild(el("small", null, small));
+      g.appendChild(x); g.appendChild(el("div", { class: "n" + (tot ? " tot" : "") }, val));
+    }
+    row("Controllable expenses, adjusted", null, fmtMoney(R.ctrl));
+    if (r.cap !== null) row("Controllable cap (" + r.cap + "%)", r.ceiling !== null ? "Ceiling " + fmtMoney(r.ceiling) + " · " + r.capStatus : r.capStatus, r.allowed < R.ctrl ? "−" + fmtMoney(R.ctrl - r.allowed) : fmtMoney(0));
+    row("Controllable expenses after cap", null, fmtMoney(r.allowed));
+    row("Non-controllable expenses, adjusted", null, fmtMoney(r.non));
+    row("Recoverable pool for this lease", null, fmtMoney(r.pool));
+    if (r.stop !== null) row("Less base-year stop", "Amount over stop = pool − stop, not below zero", "−" + fmtMoney(Math.min(r.stop, r.pool)));
+    row("Amount subject to pro-rata share", null, fmtMoney(r.excess));
+    row("Tenant pro-rata share", fmtPct(r.share), "× " + fmtPct(r.share));
+    row("Tenant CAM share", null, fmtMoney(r.tshare), true);
+    row("Less estimated CAM paid", parseNum(r.t.paidOverride) !== null && !isNaN(parseNum(r.t.paidOverride)) ? "As recorded" : r.months + " × " + fmtMoney(r.monthly), "−" + fmtMoney(r.paid));
+    d.appendChild(g);
+
+    var bal = el("div", { class: "s-balance" });
+    var label = !r.billed ? "Not billed (vacant)" : r.balance > 0 ? "Balance due from tenant" : r.balance < 0 ? "Credit due to tenant" : "No balance due";
+    bal.appendChild(el("span", { class: "bl" }, label));
+    bal.appendChild(el("span", { class: "bv" }, fmtMoney(Math.abs(r.balance))));
+    d.appendChild(bal);
+
+    var notes = el("div", { class: "s-notes" });
+    if (P.contact) notes.appendChild(el("p", null, P.contact));
+    if (r.balance > 0 && r.billed) notes.appendChild(el("p", null, "Please remit the balance due according to the terms of your lease."));
+    if (r.balance < 0 && r.billed) notes.appendChild(el("p", null, "The credit will be applied or refunded according to the terms of your lease."));
+    d.appendChild(notes);
+    d.appendChild(el("p", { class: "s-foot" }, "Prepared with the Mapline Ops CRE CAM Reconciliation Calculator. Figures reflect the landlord's records and lease terms as entered; tenants should review this statement against their lease. Not legal or accounting advice."));
+    return d;
+  }
+  function renderStmtPreview(R) {
+    var box = $("stmt-preview"); clear(box);
+    var r = R.rows.filter(function (x) { return x.t.id === $("stmt-tenant").value; })[0];
+    if (!r) { box.appendChild(el("p", null, "Add a tenant to preview a statement.")); return; }
+    box.appendChild(buildStatement(R, r));
+  }
+
+  /* ---------- export gate, downloads, print ---------- */
+  var acknowledged = false;
+  var toastTimer = null;
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200); }
+  function ioMsg(msg, err) { var m = $("io-msg"); m.textContent = msg; m.className = "io-msg" + (err ? " err" : ""); }
+  $("review-ack").addEventListener("change", function () {
+    acknowledged = this.checked;
+    document.querySelectorAll("[data-export]").forEach(function (b) { b.setAttribute("aria-disabled", acknowledged ? "false" : "true"); });
+    if (acknowledged) ioMsg("");
+  });
+  function slug(s) { return (s || "cam-reconciliation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cam-reconciliation"; }
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type }); var url = URL.createObjectURL(blob);
+    var a = el("a", { href: url, download: name, "aria-hidden": "true", tabindex: "-1" }); a.style.display = "none";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+  }
+  function csvSafe(v) {
+    var s = v === null || v === undefined ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^-\d+(\.\d+)?$/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function toCsv(rows) { return rows.map(function (r) { return r.map(csvSafe).join(","); }).join("\r\n") + "\r\n"; }
+  function reconCsv() {
+    var R = compute(); var P = S.property;
+    var rows = [["Property", P.name, "Year", P.year], ["GLA sf", P.gla, "Occupied sf", String(R.occupied)], ["Gross-up target %", String(R.target), "Gross-up factor", R.factor.toFixed(6)], []];
+    rows.push(["Suite", "Tenant", "Billed", "Leased sf", "Pro-rata share %", "Controllable adjusted", "Controllable after cap", "Cap status", "Non-controllable adjusted", "Recoverable pool", "Base-year stop", "Amount over stop", "Tenant share", "Estimates paid", "Balance", "Status"]);
+    R.rows.forEach(function (r) {
+      rows.push([r.t.suite, r.t.name, r.billed ? "Yes" : "No", String(r.sf), (r.share * 100).toFixed(4), plainMoney(R.ctrl), plainMoney(r.allowed), r.capStatus, plainMoney(r.non), plainMoney(r.pool), r.stop === null ? "" : plainMoney(r.stop), plainMoney(r.excess), plainMoney(r.tshare), plainMoney(r.paid), plainMoney(r.balance), statusOf(r)]);
+    });
+    rows.push(["", "Total (occupied tenants)", "", "", "", "", "", "", "", "", "", "", plainMoney(R.sumShare), plainMoney(R.sumPaid), plainMoney(R.sumBal), ""]);
+    rows.push([]); rows.push([DISCLAIMER]);
+    return toCsv(rows);
+  }
+  function expCsv() {
+    var R = compute();
+    var rows = [["GL account", "Category", "Classification", "Gross-up", "Actual amount", "Adjusted amount"]];
+    R.lines.forEach(function (l) { rows.push([l.e.acct, l.e.category, l.e.cls === "ctrl" ? "Controllable" : "Non-controllable", l.e.grossUp ? "Yes" : "No", plainMoney(l.actual), plainMoney(l.adjusted)]); });
+    rows.push(["", "Total", "", "", plainMoney(R.actualTotal), plainMoney(R.adjTotal)]);
+    rows.push([]); rows.push([DISCLAIMER]);
+    return toCsv(rows);
+  }
+  function gateOk() { if (!acknowledged) { ioMsg("Please tick the review confirmation above before printing or downloading.", true); $("review-ack").focus(); return false; } return true; }
+  document.querySelectorAll("[data-export]").forEach(function (b) {
+    b.setAttribute("aria-disabled", "true");
+    b.addEventListener("click", function () {
+      if (!gateOk()) return;
+      var kind = b.getAttribute("data-export"); var base = slug(S.property.name) + (S.property.year ? "-" + slug(S.property.year) : "");
+      var R = compute();
+      if (kind === "print-one") {
+        var r = R.rows.filter(function (x) { return x.t.id === $("stmt-tenant").value; })[0];
+        if (!r) { ioMsg("Add a tenant to print a statement.", true); return; }
+        var box = $("print-stmt"); clear(box); box.appendChild(buildStatement(R, r));
+        document.body.setAttribute("data-print", "stmt"); window.print(); ioMsg("Statement sent to print.");
+      } else if (kind === "print-all") {
+        var all = $("print-all"); clear(all);
+        var list = R.rows.filter(function (x) { return x.billed; });
+        if (!list.length) { ioMsg("No occupied tenants to print.", true); return; }
+        list.forEach(function (x) { var pg = el("div", { class: "print-page" }); pg.appendChild(buildStatement(R, x)); all.appendChild(pg); });
+        document.body.setAttribute("data-print", "all"); window.print(); ioMsg(list.length + " statements sent to print.");
+      } else if (kind === "csv-recon") { download(base + "-cam-reconciliation.csv", "\uFEFF" + reconCsv(), "text/csv"); ioMsg("Reconciliation CSV downloaded."); }
+      else if (kind === "csv-exp") { download(base + "-cam-expense-pool.csv", "\uFEFF" + expCsv(), "text/csv"); ioMsg("Expense pool CSV downloaded."); }
+      else if (kind === "json") { download(base + "-cam-backup.json", JSON.stringify({ schema: SCHEMA, exported: new Date().toISOString(), disclaimer: DISCLAIMER, data: S }, null, 2), "application/json"); ioMsg("JSON backup downloaded."); }
+    });
+  });
+  window.addEventListener("afterprint", function () { document.body.removeAttribute("data-print"); });
+
+  /* ---------- JSON restore ---------- */
+  function sanitize(data) {
+    var out = blankState();
+    if (!data || typeof data !== "object") return null;
+    var p = data.property || {};
+    Object.keys(out.property).forEach(function (k) { if (p[k] !== undefined && p[k] !== null) out.property[k] = String(p[k]); });
+    (Array.isArray(data.expenses) ? data.expenses : []).forEach(function (e) {
+      if (!e || typeof e !== "object") return;
+      out.expenses.push({ id: uid(), acct: String(e.acct || ""), category: String(e.category || ""), cls: e.cls === "non" ? "non" : "ctrl", grossUp: !!e.grossUp, amount: String(e.amount === undefined || e.amount === null ? "" : e.amount) });
+    });
+    (Array.isArray(data.tenants) ? data.tenants : []).forEach(function (t) {
+      if (!t || typeof t !== "object") return;
+      var o = { id: uid(), occupied: t.occupied !== false };
+      ["suite", "name", "sf", "shareOverride", "stop", "cap", "capStart", "priorOverride", "monthly", "months", "paidOverride"].forEach(function (k) { o[k] = String(t[k] === undefined || t[k] === null ? "" : t[k]); });
+      out.tenants.push(o);
+    });
+    return out;
+  }
+  $("json-file").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var obj; try { obj = JSON.parse(String(rd.result)); } catch (e) { ioMsg("That file is not valid JSON.", true); return; }
+      if (!obj || obj.schema !== SCHEMA || !obj.data) { ioMsg("That file is not a CRE CAM Reconciliation Calculator backup.", true); return; }
+      var s = sanitize(obj.data); if (!s) { ioMsg("That backup could not be read.", true); return; }
+      S = s; stmtSel = null; fillProperty(); renderExpenses(); renderTenants(); refresh(); save(); ioMsg("Backup restored.");
+    };
+    rd.readAsText(f);
+  });
+
+  /* ---------- GL CSV import ---------- */
+  function parseCsv(text) {
+    text = text.replace(/^\uFEFF/, "");
+    var first = text.split(/\r?\n/).filter(function (l) { return l.trim(); })[0] || "";
+    var delim = ",", best = 0;
+    [",", ";", "\t", "|"].forEach(function (d) { var n = first.split(d).length; if (n > best) { best = n; delim = d; } });
+    var rows = [], row = [], cur = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === delim) { row.push(cur); cur = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += ch;
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+  }
+  var glRows = null, glHeaderIdx = 0;
+  function findHeader(rows) {
+    for (var i = 0; i < Math.min(rows.length, 15); i++) {
+      var low = rows[i].map(function (c) { return c.toLowerCase(); });
+      if (low.some(function (c) { return /amount|debit|total|balance/.test(c); }) && low.some(function (c) { return /account|category|description|name|expense/.test(c); })) return i;
+    }
+    return 0;
+  }
+  function guess(headers, re, notRe) {
+    for (var i = 0; i < headers.length; i++) { var h = headers[i].toLowerCase(); if (re.test(h) && !(notRe && notRe.test(h))) return i; }
+    return -1;
+  }
+  function glMsg(m, err) { var x = $("gl-msg"); x.textContent = m; x.className = "io-msg" + (err ? " err" : ""); }
+  $("gl-file").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var rows = parseCsv(String(rd.result));
+      if (rows.length < 2) { glMsg("That file has no data rows to import.", true); $("gl-map").hidden = true; return; }
+      glRows = rows; glHeaderIdx = findHeader(rows);
+      var headers = rows[glHeaderIdx].map(function (h, i) { return h.trim() || "Column " + (i + 1); });
+      var g = {
+        acct: guess(headers, /account|acct|gl/),
+        cat: guess(headers, /category|description|expense|name|memo/),
+        amt: guess(headers, /amount|debit|total/),
+        cls: guess(headers, /class|control|type/),
+        gu: guess(headers, /gross|variable/)
+      };
+      if (g.cat < 0) g.cat = g.acct >= 0 ? -1 : 0;
+      [["map-acct", g.acct, true], ["map-cat", g.cat, true], ["map-amt", g.amt, false], ["map-class", g.cls, true], ["map-gu", g.gu, true]].forEach(function (m) {
+        var sel = $(m[0]); clear(sel);
+        if (m[2]) sel.appendChild(el("option", { value: "-1" }, m[0] === "map-acct" ? "(none)" : "(none / infer)"));
+        headers.forEach(function (h, i) { sel.appendChild(el("option", { value: String(i) }, h)); });
+        sel.value = String(m[1]);
+        if (m[0] === "map-amt" && m[1] < 0) sel.value = String(headers.length - 1);
+      });
+      $("gl-map").hidden = false;
+      renderGlPreview();
+      glMsg("Found " + (rows.length - glHeaderIdx - 1) + " data rows. Check the column mapping, then import.");
+    };
+    rd.readAsText(f);
+  });
+  ["map-acct", "map-cat", "map-amt", "map-class", "map-gu"].forEach(function (id) { $(id).addEventListener("change", renderGlPreview); });
+  function cellAt(row, idx) { return idx >= 0 && idx < row.length ? String(row[idx]).trim() : ""; }
+  function classifyGuess(text, category) {
+    var s = (text || "").toLowerCase();
+    if (/non|fixed|uncontrol/.test(s)) return "non";
+    if (/control/.test(s)) return "ctrl";
+    var c = (category || "").toLowerCase();
+    if (/tax|insur|utilit|electric|water|sewer|gas\b/.test(c)) return "non";
+    return "ctrl";
+  }
+  function guGuess(text, category, cls) {
+    var s = (text || "").trim().toLowerCase();
+    if (/^(y|yes|true|1|variable|x)$/.test(s)) return true;
+    if (/^(n|no|false|0|fixed)$/.test(s)) return false;
+    var c = (category || "").toLowerCase();
+    return /utilit|electric|water|sewer|janitor|porter|clean|landscap|sweep|security/.test(c);
+  }
+  function mappedRows() {
+    var acct = +$("map-acct").value, cat = +$("map-cat").value, amt = +$("map-amt").value, cls = +$("map-class").value, gu = +$("map-gu").value;
+    var out = [], skipped = 0;
+    for (var i = glHeaderIdx + 1; i < glRows.length; i++) {
+      var r = glRows[i];
+      var category = cellAt(r, cat) || cellAt(r, acct);
+      var a = parseCents(cellAt(r, amt));
+      if (!category || a === null || isNaN(a)) { skipped++; continue; }
+      if (/^(total|totals|grand total)\b/i.test(category)) { skipped++; continue; }
+      var clsText = cellAt(r, cls);
+      var c = classifyGuess(clsText, category);
+      out.push({ acct: cellAt(r, acct), category: category, cls: c, grossUp: guGuess(cellAt(r, gu), category, c), cents: a });
+    }
+    return { rows: out, skipped: skipped };
+  }
+  function renderGlPreview() {
+    if (!glRows) return;
+    var m = mappedRows(); var box = $("gl-preview"); clear(box);
+    var t = el("table"); var th = el("thead"); var htr = el("tr");
+    ["GL account", "Category", "Classification", "Gross-up", "Amount"].forEach(function (h) { htr.appendChild(el("th", { scope: "col" }, h)); }); th.appendChild(htr); t.appendChild(th);
+    var tb = el("tbody");
+    m.rows.slice(0, 6).forEach(function (r) { var tr = el("tr"); tr.appendChild(el("td", null, r.acct)); tr.appendChild(el("td", null, r.category)); tr.appendChild(el("td", null, r.cls === "ctrl" ? "Controllable" : "Non-controllable")); tr.appendChild(el("td", null, r.grossUp ? "Yes" : "No")); tr.appendChild(el("td", { class: "n" }, fmtMoney(r.cents))); tb.appendChild(tr); });
+    t.appendChild(tb); box.appendChild(t);
+    if (m.rows.length > 6) box.appendChild(el("p", { class: "hint" }, "Showing 6 of " + m.rows.length + " importable rows."));
+  }
+  $("btn-gl-apply").addEventListener("click", function () {
+    if (!glRows) return;
+    var m = mappedRows();
+    if (!m.rows.length) { glMsg("No rows could be imported. Check the category and amount columns.", true); return; }
+    var grouped = [], index = {};
+    m.rows.forEach(function (r) {
+      var key = (r.acct + "|" + r.category).toLowerCase();
+      if (index[key] !== undefined) grouped[index[key]].cents += r.cents;
+      else { index[key] = grouped.length; grouped.push(r); }
+    });
+    var list = grouped.map(function (r) { return { id: uid(), acct: r.acct, category: r.category, cls: r.cls, grossUp: r.grossUp, amount: (r.cents / 100).toFixed(2) }; });
+    S.expenses = $("gl-mode").value === "append" ? S.expenses.concat(list) : list;
+    glRows = null; $("gl-map").hidden = true;
+    renderExpenses(); refresh(); save();
+    glMsg("Imported " + list.length + " expense line(s) from " + m.rows.length + " row(s)" + (m.skipped ? "; skipped " + m.skipped + " row(s) without a category or numeric amount" : "") + ". Review classification and gross-up for each line.");
+  });
+  $("btn-gl-cancel").addEventListener("click", function () { glRows = null; $("gl-map").hidden = true; glMsg("Import cancelled."); });
+  $("btn-sample-gl").addEventListener("click", function () {
+    var rows = [["Account", "Description", "Amount", "Classification", "Gross-up"]];
+    sampleState().expenses.forEach(function (e) { rows.push([e.acct, e.category, e.amount, e.cls === "ctrl" ? "Controllable" : "Non-controllable", e.grossUp ? "Yes" : "No"]); });
+    rows.push(["6300", "Common area utilities", "-120.00", "Non-controllable", "Yes"]);
+    download("sample-gl-export.csv", toCsv(rows), "text/csv"); toast("Sample GL CSV downloaded.");
+  });
+
+  /* ---------- sample / blank ---------- */
+  function loadAll(s) { S = s; stmtSel = null; fillProperty(); renderExpenses(); renderTenants(); refresh(); save(); }
+  function loadSample() { loadAll(sampleState()); toast("Sample retail center loaded."); }
+  $("btn-sample").addEventListener("click", loadSample);
+  $("btn-sample-hero").addEventListener("click", function () { loadSample(); $("property").scrollIntoView(); });
+  $("btn-blank").addEventListener("click", function () {
+    if ((S.expenses.length || S.tenants.length) && !window.confirm("Clear the current reconciliation and start blank? Download a JSON backup first if you need this work.")) return;
+    loadAll(blankState()); toast("Started a blank reconciliation.");
+  });
+
+  /* ---------- persistence ---------- */
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ schema: SCHEMA, data: S })); } catch (e) { /* storage unavailable */ } }
+  function restore() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && o.schema === SCHEMA) { var s = sanitize(o.data); if (s) return s; } } } catch (e) { /* ignore */ }
+    return null;
+  }
+  var saved = restore();
+  loadAll(saved || sampleState());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { updateHints(); updateStmtHint(); });
+  window.addEventListener("load", function () { updateHints(); updateStmtHint(); });
+
+  // expose for QA
+  window.__cam = { compute: compute, getState: function () { return S; } };
+})();
+  </script>
+</body>
+</html>
